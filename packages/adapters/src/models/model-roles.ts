@@ -11,11 +11,25 @@ import { appliedModelRole, organizationModelConnectionIn, runAsSystem } from "@r
 import { resolveAutoReviewChecker } from "../approvals/auto-review.js";
 import { approvedModelCreditOffering, modelCreditOfferings } from "../model-credits/offerings.js";
 import type { SavedDeploymentModel } from "./deployment-model.js";
-import { adminDeploymentModel } from "./deployment-model.js";
+import { adminDeploymentModel, resolveDeploymentModel } from "./deployment-model.js";
+import { listPiCatalog } from "../runtime/pi/models/pi-models.js";
 import type { ModelChoice, ModelCredential } from "./model-selection.js";
 import { findConnectedModelCredential } from "./model-selection.js";
 
 export const ORGANIZATION_MODEL_CONNECTION_PREFIX = "organization:";
+
+/** LOCAL PATCH 2026-12-02 e: the server's host CLI login, for catalog models of that provider. */
+function deploymentHostCatalogRunnable(
+  provider: string | null | undefined,
+  modelId?: string | null,
+) {
+  if (!provider || !modelId) return false;
+  const deployment = resolveDeploymentModel();
+  if (!deployment.hostCredentials || deployment.provider !== provider) return false;
+  const id = usableModelId(modelId);
+  if (!id) return false;
+  return listPiCatalog().some((entry) => entry.provider === provider && entry.id === id);
+}
 
 /** The deployment's configuration that stands in for a member who chose nothing. */
 export type DeploymentModelDefaults = {
@@ -184,7 +198,9 @@ export function selectConfiguredModel(input: {
           input.hostedProvider &&
           (modelCreditOfferings()
             ? modelId && approvedModelCreditOffering(provider, modelId)
-            : provider === input.hostedProvider)),
+            : provider === input.hostedProvider)) ||
+        // LOCAL PATCH 2026-12-02 e: host Antigravity can run any catalog id of that provider.
+        deploymentHostCatalogRunnable(provider, modelId),
     );
   // The override provider, model and credential must win together.
   const useOverride = hasOverride && runnable(bot?.modelProvider, overrideCredential, bot?.modelId);

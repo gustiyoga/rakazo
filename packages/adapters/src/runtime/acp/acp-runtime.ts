@@ -8,6 +8,7 @@ import { validateToolArguments } from "@earendil-works/pi-ai";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type {
   AdapterContext,
+  AgentRunModel,
   AgentRunRequest,
   AgentRuntime,
   AgentRuntimeEvent,
@@ -239,7 +240,17 @@ async function runAcpTurn(
     );
     const byName = new Map(agentTools.map((tool) => [tool.name, tool]));
     const ownToolCalls = new Set(
-      agentTools.map((tool) => descriptor.toolCallName(ACP_TOOL_SERVER, tool.name)),
+      agentTools.flatMap((tool) => {
+        const name = descriptor.toolCallName(ACP_TOOL_SERVER, tool.name);
+        // LOCAL PATCH 2026-12-02: agy 1.5.21 reports Rakazo MCP tools as
+        // mcp_<server>_<tool> (mcp_rakazo_list_files). Upstream still expects <server>_<tool>.
+        // Accept both for Antigravity only. Built-in CLI tools are still refused.
+        if (descriptor.id === "antigravity-cli" && !name.startsWith("mcp_")) {
+          // LOCAL PATCH 2026-12-02 b: agy also reports the bare MCP tool name (read_file).
+          return [name, "mcp_" + name, tool.name];
+        }
+        return [name];
+      }),
     );
     let toolsRunning = 0;
     let quietSince = Date.now();
@@ -382,9 +393,24 @@ async function runAcpTurn(
         },
         async onRequest(method, params) {
           if (method === "session/request_permission") {
-            // Rakazo's own tools are allowed up front, so a request is for one of the CLI's.
-            const toolCall = (params.toolCall ?? {}) as Update;
-            refuse(String(toolCall.name ?? toolCall.title ?? "a permission request"));
+            // LOCAL PATCH 2026-12-02 c: agy 1.5.21 still asks
+            // session/request_permission for Rakazo MCP tools (mcp_rakazo_ask_user, etc.).
+            // Upstream refuses every permission request. Approve only when the name is already
+            // in this turn's Rakazo allow-list. Built-in CLI tools are still refused.
+            const p = (params ?? {}) as Update;
+            const toolCall = (p.toolCall ?? {}) as Update;
+            const name = String(toolCall.name ?? toolCall.title ?? "");
+            const options = Array.isArray(p.options) ? (p.options as Update[]) : [];
+            const allow =
+              descriptor.id === "antigravity-cli" && name && ownToolCalls.has(name)
+                ? options.find((option) => String(option.kind ?? "") === "allow_once") ||
+                  options.find((option) => String(option.kind ?? option.optionId ?? "") === "allow_once") ||
+                  options.find((option) => String(option.kind ?? "") === "allow_always")
+                : undefined;
+            if (allow && typeof allow.optionId === "string") {
+              return { outcome: { outcome: "selected", optionId: allow.optionId } };
+            }
+            refuse(name || "a permission request");
             return { outcome: { outcome: "cancelled" } };
           }
           throw new AcpRequestError(method, -32601, "Method not found");
@@ -465,7 +491,7 @@ async function runAcpTurn(
       createdSession = true;
     }
     const activeSessionId = sessionId!;
-    await selectModel(agent, activeSessionId, opened, request.model.id, descriptor, step);
+    await selectModel(agent, activeSessionId, opened, request.model.id, request.model.thinkingLevel, descriptor, step);
 
     const fresh = !session;
     const current: AgentSession = session ?? {
@@ -709,27 +735,96 @@ async function selectModel(
   sessionId: string,
   opened: Update | undefined,
   modelId: string,
+  thinkingLevel: AgentRunModel["thinkingLevel"],
   descriptor: AcpAgentDescriptor,
   step: <T>(work: Promise<T>) => Promise<T>,
 ): Promise<void> {
-  const options = Array.isArray(opened?.configOptions) ? (opened.configOptions as Update[]) : [];
+  let options = Array.isArray(opened?.configOptions) ? (opened.configOptions as Update[]) : [];
   const choice = options.find((option) => option.category === "model" || option.id === "model");
   // Running on whatever the CLI defaults to would spend the plan on a model nobody chose.
   if (!choice) throw new Error(`${descriptor.label} offers no model choice for its sessions.`);
-  if (choice.currentValue === modelId) return;
   const values = flattenValues(choice.options);
-  if (values.length && !values.includes(modelId)) {
-    throw new Error(
-      `${descriptor.label} on this server has no model "${modelId}". Set PI_DEFAULT_MODEL to one of: ${values.slice(0, 20).join(", ")}${values.length > 20 ? `, and ${values.length - 20} more the CLI lists` : ""}.`,
-    );
+  // LOCAL PATCH 2026-12-02 d: agy 1.5.21 lists models without effort in
+  // configOptions.model, and effort separately as thought_level (low/medium/high, xhigh on some
+  // models). agy models / availableModels use <model>-<effort>. Accept both. Set model first,
+  // then thought_level, because the allowed thinking levels change with the model.
+  // Only Antigravity. Mode is left alone.
+  let resolvedModel = modelId;
+  let suffixEffort: string | undefined;
+  if (descriptor.id === "antigravity-cli" && values.length && !values.includes(modelId)) {
+    const parsed = parseAgyModelAndEffort(modelId, values);
+    if (parsed) {
+      resolvedModel = parsed.model;
+      suffixEffort = parsed.effort;
+    }
   }
+  if (choice.currentValue !== resolvedModel) {
+    if (values.length && !values.includes(resolvedModel)) {
+      throw new Error(
+        `${descriptor.label} on this server has no model "${modelId}". Set PI_DEFAULT_MODEL to one of: ${values.slice(0, 20).join(", ")}${values.length > 20 ? `, and ${values.length - 20} more the CLI lists` : ""}.`,
+      );
+    }
+    const set = (await step(
+      agent.request("session/set_config_option", {
+        sessionId,
+        configId: choice.id,
+        value: resolvedModel,
+      }),
+    )) as Update | undefined;
+    if (Array.isArray(set?.configOptions)) options = set.configOptions as Update[];
+  }
+  if (descriptor.id !== "antigravity-cli") return;
+  const thought = options.find(
+    (option) => option.id === "thought_level" || option.category === "thought_level",
+  );
+  if (!thought) return;
+  const effortValues = flattenValues(thought.options);
+  const fromThinking = mapAgyThoughtLevel(thinkingLevel, effortValues);
+  const fromSuffix =
+    suffixEffort && effortValues.includes(suffixEffort) ? suffixEffort : undefined;
+  // LOCAL PATCH 2026-12-02 f: the picker shows Medium as the default and saves null.
+  // Leaving thought_level unset keeps agy's current (high). When thinking is unset
+  // and the model id has no effort suffix, set medium if the model allows it.
+  // Explicit low/high/xhigh (and a suffix) still win. Mode is left alone.
+  const fromDefault =
+    !thinkingLevel && !suffixEffort && effortValues.includes("medium")
+      ? "medium"
+      : undefined;
+  const effort = fromThinking ?? fromSuffix ?? fromDefault;
+  if (!effort || thought.currentValue === effort) return;
   await step(
     agent.request("session/set_config_option", {
       sessionId,
-      configId: choice.id,
-      value: modelId,
+      configId: thought.id,
+      value: effort,
     }),
   );
+}
+
+const AGY_EFFORTS = ["xhigh", "medium", "high", "low"] as const;
+
+function parseAgyModelAndEffort(
+  modelId: string,
+  modelValues: string[],
+): { model: string; effort: string } | undefined {
+  for (const effort of AGY_EFFORTS) {
+    const suffix = "-" + effort;
+    if (!modelId.endsWith(suffix)) continue;
+    const model = modelId.slice(0, -suffix.length);
+    if (modelValues.includes(model)) return { model, effort };
+  }
+  return undefined;
+}
+
+function mapAgyThoughtLevel(
+  level: AgentRunModel["thinkingLevel"],
+  allowed: string[],
+): string | undefined {
+  if (!level) return undefined;
+  const mapped = level === "off" || level === "minimal" ? "low" : level === "max" ? "xhigh" : level;
+  if (allowed.includes(mapped)) return mapped;
+  if (mapped === "xhigh" && allowed.includes("high")) return "high";
+  return undefined;
 }
 
 function flattenValues(options: unknown): string[] {

@@ -32,6 +32,7 @@ import {
   modelProviderAllowlist,
   offeredCatalog,
   providerCatalogCache,
+  resolveDeploymentModel,
   providerLiveCatalogsForSpace,
   runsOnHostedCredits,
   savedCatalogSelections,
@@ -294,20 +295,26 @@ export function createRouterContext(deps: RouterDeps) {
         );
         return offering ? { ...entry, creditOfferingId: offering.id } : entry;
       })
-      .map((entry) =>
-        (
+      .map((entry) => {
+        // LOCAL PATCH 2026-12-02 e: host Antigravity catalog models show in the picker
+        // with no personal connection, same as a deployment-managed model.
+        const deployment = resolveDeploymentModel();
+        const hostManaged =
+          Boolean(deployment.hostCredentials) && entry.provider === deployment.provider;
+        return (
           modelCreditOfferings()
             ? Boolean(entry.creditOfferingId)
             : entry.provider === auth.managedProvider ||
-              auth.managedProviders?.includes(entry.provider)
+              auth.managedProviders?.includes(entry.provider) ||
+              hostManaged
         )
           ? {
               ...entry,
               managed: true,
               billing: runsOnHostedCredits(auth, entry) ? "Uses Rakazo credits" : entry.billing,
             }
-          : entry,
-      );
+          : entry;
+      });
   };
 
   // Shown where a member chose no model, so the list names what actually runs and whether
