@@ -164,7 +164,16 @@ export function contentRoutes(ctx: RouterContext) {
       agy: authed.usage.agy.handler(async ({ context, input }) => {
         // With admins configured only they see the host's allowance; otherwise any signed-in member.
         if ((deps.env.adminEmails ?? []).length > 0) await requireAdmin(deps, context.actor.userId);
-        return agyUsage().get(input.refresh);
+        try {
+          return input.account
+            ? agyUsage().getAccount(input.account)
+            : agyUsage().get(input.refresh);
+        } catch (error) {
+          if (error instanceof AntigravityAccountError) {
+            throw new ClientError("BAD_REQUEST", error.message);
+          }
+          throw error;
+        }
       }),
       agyAccounts: authed.usage.agyAccounts.handler(async ({ context }) => {
         if ((deps.env.adminEmails ?? []).length > 0) await requireAdmin(deps, context.actor.userId);

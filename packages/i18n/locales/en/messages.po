@@ -14205,3 +14205,12 @@ msgstr "Active: {activeName} ({activeEmail})"
 #: apps/web/src/components/billing/AgyQuota.tsx
 msgid "Active: {activeName}"
 msgstr "Active: {activeName}"
+
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Refresh {name} quota"
+msgstr "Refresh {name} quota"
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Antigravity quota for {name}"
+msgstr "Antigravity quota for {name}"

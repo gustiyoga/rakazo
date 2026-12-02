@@ -124,7 +124,7 @@ export const billingRpc = {
     breakdown: oc.input(UsageBreakdownInputSchema).output(UsageBreakdownSchema),
     /** Subscription sign-ins whose allowance could be read; others are left out. */
     limits: oc.output(z.array(PlanLimitsSchema)),
-    /** What the Antigravity CLI reports as left of its allowances; `refresh` skips the short cache. */
+    /** What the Antigravity CLI reports as left of its allowances; `refresh` skips the short cache, `account` re-reads only that one. */
     agy: oc.input(AgyUsageInputSchema).output(AgyUsageSchema),
     /** The Google account folders the Antigravity CLI can run on, without reading any quota. */
     agyAccounts: oc.output(AgyAccountsSchema),

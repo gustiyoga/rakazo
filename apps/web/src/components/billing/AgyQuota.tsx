@@ -1,10 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { AgyAccountUsage, AgyUsageEntry } from "@rakazo/contracts";
 import { Badge, Button, Progress, SectionHeading } from "@rakazo/ui-web";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
-import { useSpaceQueries } from "../../lib/query/query";
+import { useAgyUsageQuery } from "./agy-usage-query";
 
 function groupEntries(entries: AgyUsageEntry[]) {
   const groups = new Map<string, AgyUsageEntry[]>();
@@ -72,14 +72,20 @@ function QuotaReading({
 function AccountQuota({
   account,
   switching,
+  refreshing,
   onActivate,
+  onRefresh,
 }: {
   account: AgyAccountUsage;
   switching: boolean;
+  refreshing: boolean;
   onActivate: (name: string) => void;
+  onRefresh: (name: string) => void;
 }) {
+  const { t } = useLingui();
+  const name = account.name;
   return (
-    <div data-testid={`agy-account-${account.name}`} className="border-t border-border">
+    <div data-testid={`agy-account-${name}`} className="border-t border-border">
       <div className="flex items-center justify-between gap-3 px-4 pt-3">
         <div className="min-w-0">
           <div className="flex min-w-0 items-center gap-2">
@@ -94,16 +100,29 @@ function AccountQuota({
             <div className="truncate text-body-sm text-muted-foreground">{account.email}</div>
           ) : null}
         </div>
-        {account.active ? null : (
+        <div className="flex shrink-0 items-center gap-2">
           <Button
-            variant="outline"
-            size="sm"
-            disabled={!account.signedIn || switching}
-            onClick={() => onActivate(account.name)}
+            variant="ghost"
+            size="icon-sm"
+            data-testid={`agy-refresh-${account.name}`}
+            aria-label={t`Refresh ${name} quota`}
+            disabled={refreshing || !account.signedIn}
+            onClick={() => onRefresh(account.name)}
           >
-            <Trans>Use for all bots</Trans>
+            <RefreshCw className={refreshing ? "animate-spin" : undefined} aria-hidden />
           </Button>
-        )}
+          {account.active ? null : (
+            <Button
+              variant="outline"
+              size="sm"
+              data-testid={`agy-activate-${account.name}`}
+              disabled={!account.signedIn || switching}
+              onClick={() => onActivate(account.name)}
+            >
+              <Trans>Use for all bots</Trans>
+            </Button>
+          )}
+        </div>
       </div>
       {account.signedIn ? (
         <QuotaReading reading={account} />
@@ -119,11 +138,10 @@ function AccountQuota({
 /** What the Antigravity CLI on this server has left; absent on deployments that don't run it. */
 export function AgyQuota() {
   const { t, i18n } = useLingui();
-  const queries = useSpaceQueries();
   const queryClient = useQueryClient();
-  const options = queries.usage.agy.queryOptions({ input: {} });
-  const { data, isPending, isError } = useQuery({ ...options, staleTime: 60_000 });
+  const { data, isPending, isError, queryKey, queries } = useAgyUsageQuery();
   const [refreshing, setRefreshing] = useState(false);
+  const [refreshingAccount, setRefreshingAccount] = useState<string | null>(null);
   const [refreshFailed, setRefreshFailed] = useState(false);
   const [switching, setSwitching] = useState(false);
   const [switchFailed, setSwitchFailed] = useState<string | null>(null);
@@ -136,11 +154,23 @@ export function AgyQuota() {
     setRefreshing(true);
     setRefreshFailed(false);
     try {
-      queryClient.setQueryData(options.queryKey, await queries.usage.agy.call({ refresh: true }));
+      queryClient.setQueryData(queryKey, await queries.usage.agy.call({ refresh: true }));
     } catch {
       setRefreshFailed(true);
     } finally {
       setRefreshing(false);
+    }
+  };
+
+  const refreshAccount = async (name: string) => {
+    setRefreshingAccount(name);
+    setRefreshFailed(false);
+    try {
+      queryClient.setQueryData(queryKey, await queries.usage.agy.call({ account: name }));
+    } catch {
+      setRefreshFailed(true);
+    } finally {
+      setRefreshingAccount(null);
     }
   };
 
@@ -159,7 +189,7 @@ export function AgyQuota() {
       return;
     }
     // The switch is saved; the card catches up from the next reading, cached or not.
-    await queryClient.invalidateQueries({ queryKey: options.queryKey });
+    await queryClient.invalidateQueries({ queryKey: queryKey });
     setSwitching(false);
   };
 
@@ -184,6 +214,7 @@ export function AgyQuota() {
           <Button
             variant="ghost"
             size="icon-sm"
+            data-testid="agy-refresh-all"
             aria-label={t`Refresh Antigravity quota`}
             disabled={refreshing || isPending}
             onClick={() => void refresh()}
@@ -213,7 +244,9 @@ export function AgyQuota() {
               key={account.name}
               account={account}
               switching={switching}
+              refreshing={refreshingAccount === account.name}
               onActivate={(name) => void activate(name)}
+              onRefresh={(name) => void refreshAccount(name)}
             />
           ))}
         </div>

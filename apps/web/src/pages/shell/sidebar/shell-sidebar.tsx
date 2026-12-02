@@ -14,6 +14,7 @@ import { Search, SlidersHorizontal } from "lucide-react";
 import type { ReactNode, Ref, UIEvent } from "react";
 import { useState } from "react";
 import { PasskeyOffer } from "../../../components/account/PasskeyOffer";
+import { AgyQuotaHint } from "../../../components/billing/AgyQuotaHint";
 import { useUsageHint } from "../../../components/billing/PlanUsage";
 import { useBilling } from "../../../components/billing/SubscriptionGate";
 import { CreateOrganizationDialog } from "../../../components/spaces/CreateOrganizationDialog";
@@ -394,6 +395,13 @@ function ShellSidebarFooter({
           ) : null}
         </div>
       ) : null}
+      <AgyQuotaHint
+        mini={mini}
+        onOpenUsage={() => {
+          setMenuOpen(false);
+          openSettings("usage");
+        }}
+      />
       <SidebarFooter
         mini={mini}
         logos={logos}

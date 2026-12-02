@@ -286,11 +286,15 @@ Open the link it prints, sign in to the Google account, then paste the code or t
 page you land on. An account counts as signed in once
 `<folder>/.gemini/antigravity-cli/antigravity-oauth-token` exists.
 
-**Settings → Usage** lists every account with its quota. **Use for all bots** makes an account the
-active one: every bot's next turn runs on it, with no restart. Turns already running finish on the
-account they started on, and each chat starts a fresh CLI session on the new account from its
-history. The choice is kept in `~/agy-accounts/.active`. If the active account is signed out, bots
-use the first signed-in account and the card says so.
+**Settings → Usage** lists every account with its quota. Refresh on one account re-reads only that
+account; the heading refresh still reads every signed-in account, one at a time. **Use for all
+bots** makes an account the active one: every bot's next turn runs on it, with no restart. Turns
+already running finish on the account they started on, and each chat starts a fresh CLI session on
+the new account from its history. The choice is kept in `~/agy-accounts/.active`. If the active
+account is signed out, bots use the first signed-in account and the card says so.
+
+The sidebar, next to the account menu, shows the active account's remaining quota. Hover it for
+each limit and when it resets, or click it to open **Settings → Usage**.
 
 Once any account folder exists, the CLI no longer uses the sign-in in the user's own `~/.gemini`.
 To move an existing setup, create a folder for that account and sign it in there before the next

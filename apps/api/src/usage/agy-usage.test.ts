@@ -245,4 +245,93 @@ describe("createAgyAccountsUsageReader", () => {
     expect(sleep).toHaveBeenCalledTimes(2);
     rmSync(root, { recursive: true, force: true });
   });
+
+  it("re-reads only the named account, leaving the others in cache, with no pause", async () => {
+    const root = accountsRoot({ main: true, spare: false, work: true });
+    writeFileSync(join(root, ".active"), "work\n");
+    const run = vi.fn(async (_binary: string, account?: { name: string }) =>
+      account?.name === "work" ? SAMPLE.replace("97%", "40%") : SAMPLE,
+    );
+    const sleep = vi.fn(async () => undefined);
+    const reader = createAgyAccountsUsageReader(
+      { binaryPath, defaultProvider: "antigravity-cli" },
+      { run, env: { ANTIGRAVITY_ACCOUNTS_DIR: root }, sleep },
+    );
+    await reader.get();
+    expect(run).toHaveBeenCalledTimes(2);
+    run.mockClear();
+    sleep.mockClear();
+    run.mockImplementation(async (_binary: string, account?: { name: string }) =>
+      account?.name === "work" ? SAMPLE.replace("97%", "11%") : SAMPLE,
+    );
+    const usage = await reader.getAccount("work");
+    expect(run.mock.calls.map(([, account]) => account?.name)).toEqual(["work"]);
+    expect(sleep).not.toHaveBeenCalled();
+    expect(
+      usage.accounts?.find((account) => account.name === "work")?.entries[0]?.percentRemaining,
+    ).toBe(11);
+    expect(
+      usage.accounts?.find((account) => account.name === "main")?.entries[0]?.percentRemaining,
+    ).toBe(97);
+    expect(usage.accounts?.find((account) => account.name === "spare")?.message).toBe(
+      "Not signed in.",
+    );
+    // The top-level reading is still the active account's (work).
+    expect(usage.entries[0]?.percentRemaining).toBe(11);
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it("rejects a name that is not an account folder", async () => {
+    const root = accountsRoot({ main: true });
+    const reader = createAgyAccountsUsageReader(
+      { binaryPath, defaultProvider: "antigravity-cli" },
+      { run: vi.fn().mockResolvedValue(SAMPLE), env: { ANTIGRAVITY_ACCOUNTS_DIR: root }, gapMs: 0 },
+    );
+    await expect(reader.getAccount("nope")).rejects.toThrow(
+      'There is no Antigravity account "nope".',
+    );
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it("shares one run per account with a walk, and never runs the same account twice at once", async () => {
+    const root = accountsRoot({ main: true, work: true });
+    let releaseMain!: (value: string) => void;
+    const blockedMain = new Promise<string>((resolve) => {
+      releaseMain = resolve;
+    });
+    const concurrent = new Map<string, number>();
+    let overlap = 0;
+    const started: string[] = [];
+    const run = vi.fn(async (_binary: string, account?: { name: string }) => {
+      const name = account?.name ?? "";
+      started.push(name);
+      concurrent.set(name, (concurrent.get(name) ?? 0) + 1);
+      overlap = Math.max(overlap, concurrent.get(name) ?? 0);
+      try {
+        if (name === "main") return await blockedMain;
+        return SAMPLE;
+      } finally {
+        concurrent.set(name, (concurrent.get(name) ?? 0) - 1);
+      }
+    });
+    const reader = createAgyAccountsUsageReader(
+      { binaryPath, defaultProvider: "antigravity-cli" },
+      { run, env: { ANTIGRAVITY_ACCOUNTS_DIR: root }, gapMs: 0 },
+    );
+    const walk = reader.get(true);
+    await vi.waitFor(() => expect(started).toEqual(["main"]));
+    const same = reader.getAccount("main");
+    const later = reader.getAccount("work");
+    await vi.waitFor(() => expect(started).toEqual(["main", "work"]));
+    releaseMain(SAMPLE);
+    const [all, mainOnly, workOnly] = await Promise.all([walk, same, later]);
+    expect(run.mock.calls.map(([, account]) => account?.name)).toEqual(["main", "work"]);
+    expect(overlap).toBe(1);
+    expect(all.accounts?.map((account) => account.name)).toEqual(["main", "work"]);
+    expect(mainOnly.accounts?.find((account) => account.name === "main")?.status).toBe("ok");
+    expect(workOnly.accounts?.find((account) => account.name === "work")?.status).toBe("ok");
+    // The walk must not re-run work after the per-account refresh already did.
+    expect(run).toHaveBeenCalledTimes(2);
+    rmSync(root, { recursive: true, force: true });
+  });
 });

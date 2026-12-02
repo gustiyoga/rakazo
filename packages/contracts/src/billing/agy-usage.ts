@@ -19,6 +19,9 @@ const AgyReadingShape = {
   message: z.string().nullable(),
 };
 
+/** A folder name under the accounts root: lowercase letters, digits and dashes, at most 63. */
+export const AgyAccountNameSchema = z.string().regex(/^[a-z0-9](?:[a-z0-9-]{0,62})$/);
+
 /** A Google account folder the CLI can run on, and whether every bot's turns run on it now. */
 export const AgyAccountSchema = z.object({
   name: z.string(),
@@ -47,8 +50,16 @@ export const AgyUsageSchema = z.object({
 });
 export type AgyUsage = z.infer<typeof AgyUsageSchema>;
 
-export const AgyUsageInputSchema = z.object({ refresh: z.boolean().optional() }).strict();
-
-export const AgySetActiveInputSchema = z
-  .object({ name: z.string().regex(/^[a-z0-9](?:[a-z0-9-]{0,62})$/) })
+export const AgyUsageInputSchema = z
+  .object({
+    /** Re-read every signed-in account, one at a time, skipping the short cache. */
+    refresh: z.boolean().optional(),
+    /**
+     * Re-read only this account, skipping its cache, and leave the others untouched. The
+     * response still lists every account; accounts that were not asked for come from cache.
+     */
+    account: AgyAccountNameSchema.optional(),
+  })
   .strict();
+
+export const AgySetActiveInputSchema = z.object({ name: AgyAccountNameSchema }).strict();

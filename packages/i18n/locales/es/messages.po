@@ -14205,3 +14205,12 @@ msgstr ""
 #: apps/web/src/components/billing/AgyQuota.tsx
 msgid "Active: {activeName}"
 msgstr ""
+
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Refresh {name} quota"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Antigravity quota for {name}"
+msgstr ""

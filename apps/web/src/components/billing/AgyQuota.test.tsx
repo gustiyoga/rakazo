@@ -92,7 +92,7 @@ it("shows each limit's share left and refreshes on request", async () => {
   expect(container.textContent).toContain("97% left");
   expect(container.textContent).toContain("96% left");
   await act(async () => {
-    container.querySelector<HTMLButtonElement>("button")?.click();
+    container.querySelector<HTMLButtonElement>("[data-testid=agy-refresh-all]")?.click();
   });
   await settle();
   expect(agy.call).toHaveBeenCalledWith({ refresh: true });
@@ -151,10 +151,15 @@ it("lists every account, marks the active one, and switches all bots to another"
   expect(work().textContent).toContain("12% left");
   const spare = container.querySelector("[data-testid=agy-account-spare]")!;
   expect(spare.textContent).toContain("Not signed in");
-  expect(spare.querySelector<HTMLButtonElement>("button")?.disabled).toBe(true);
+  expect(spare.querySelector<HTMLButtonElement>("[data-testid=agy-activate-spare]")?.disabled).toBe(
+    true,
+  );
+  expect(spare.querySelector<HTMLButtonElement>("[data-testid=agy-refresh-spare]")?.disabled).toBe(
+    true,
+  );
 
   await act(async () => {
-    work().querySelector<HTMLButtonElement>("button")?.click();
+    work().querySelector<HTMLButtonElement>("[data-testid=agy-activate-work]")?.click();
   });
   await settle();
   expect(agy.setActive).toHaveBeenCalledWith({ name: "work" });
@@ -172,10 +177,7 @@ it("says when the saved account is signed out, and why a switch failed", async (
   const { container, root } = await show();
   expect(container.textContent).toContain("spare is not signed in");
   await act(async () => {
-    container
-      .querySelector("[data-testid=agy-account-work]")
-      ?.querySelector<HTMLButtonElement>("button")
-      ?.click();
+    container.querySelector<HTMLButtonElement>("[data-testid=agy-activate-work]")?.click();
   });
   await settle();
   expect(container.querySelector("[role=alert]")?.textContent).toContain("is not signed in");
@@ -204,6 +206,39 @@ it("shows each Google address and names the active account in the header", async
   );
   expect(container.querySelector("[data-testid=agy-account-spare]")?.textContent).not.toContain(
     "@",
+  );
+  act(() => root.unmount());
+});
+
+it("refreshes one account without asking for the rest", async () => {
+  const before = {
+    ...reading,
+    accounts: [
+      account("main", { active: true }),
+      account("work", { entries: [{ ...reading.entries[0]!, percentRemaining: 12 }] }),
+    ],
+    requestedAccount: null,
+  };
+  agy.read.mockResolvedValue(before);
+  agy.call.mockResolvedValue({
+    ...before,
+    accounts: [
+      before.accounts[0]!,
+      account("work", { entries: [{ ...reading.entries[0]!, percentRemaining: 44 }] }),
+    ],
+  });
+  const { container, root } = await show();
+  const work = container.querySelector("[data-testid=agy-account-work]")!;
+  expect(work.textContent).toContain("12% left");
+  await act(async () => {
+    container.querySelector<HTMLButtonElement>("[data-testid=agy-refresh-work]")?.click();
+  });
+  await settle();
+  expect(agy.call).toHaveBeenCalledWith({ account: "work" });
+  expect(agy.call).not.toHaveBeenCalledWith({ refresh: true });
+  expect(work.textContent).toContain("44% left");
+  expect(container.querySelector("[data-testid=agy-account-main]")?.textContent).toContain(
+    "97% left",
   );
   act(() => root.unmount());
 });

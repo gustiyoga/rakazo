@@ -4,11 +4,18 @@ import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
 import type { AntigravityAccount } from "@rakazo/adapters";
 import {
+  AntigravityAccountError,
   activeAntigravityAccount,
   antigravityAccountEnv,
   listAntigravityAccounts,
 } from "@rakazo/adapters";
-import type { AgyAccounts, AgyAccountUsage, AgyUsage, AgyUsageEntry } from "@rakazo/contracts";
+import type {
+  AgyAccount,
+  AgyAccounts,
+  AgyAccountUsage,
+  AgyUsage,
+  AgyUsageEntry,
+} from "@rakazo/contracts";
 import { getLogger } from "@rakazo/logging";
 
 const RUN_TIMEOUT_MS = 30_000;
@@ -104,7 +111,7 @@ export function createAgyUsageReader(
 ) {
   const run = options.run ?? runAgy;
   const now = options.now ?? Date.now;
-  let cached: { value: AgyUsage; expiresAt: number } | null = null;
+  let cached: { value: AgyUsage; expiresAt: number; generation: number } | null = null;
   let inFlight: Promise<AgyUsage> | null = null;
 
   async function read(): Promise<AgyUsage> {
@@ -148,12 +155,27 @@ export function createAgyUsageReader(
     isFresh(): boolean {
       return Boolean(cached && cached.expiresAt > now());
     },
+    isInFlight(): boolean {
+      return inFlight !== null;
+    },
+    /** The last reading, even after its cache has expired; null if this account has not been run. */
+    peek(): AgyUsage | null {
+      return cached?.value ?? null;
+    },
+    /** Rises each time a reading is stored, so a walk can tell a mid-walk refresh from an older cache. */
+    generation(): number {
+      return cached?.generation ?? 0;
+    },
     async get(refresh = false): Promise<AgyUsage> {
       if (!refresh && cached && cached.expiresAt > now()) return cached.value;
       inFlight ??= read()
         .then((value) => {
           const ttl = value.status === "error" ? ERROR_CACHE_MS : OK_CACHE_MS;
-          cached = { value, expiresAt: now() + ttl };
+          cached = {
+            value,
+            expiresAt: now() + ttl,
+            generation: (cached?.generation ?? 0) + 1,
+          };
           return value;
         })
         .finally(() => {
@@ -214,30 +236,10 @@ export function createAgyAccountsUsageReader(
   };
   let inFlight: Promise<AgyUsage> | null = null;
 
-  async function readAll(refresh: boolean): Promise<AgyUsage> {
-    const folders = listAntigravityAccounts(env);
-    if (folders.length === 0) return own.get(refresh);
-    const { accounts: listed, requestedAccount } = readAgyAccounts(env, folders);
-    const accounts: AgyAccountUsage[] = [];
-    let ran = false;
-    for (const [index, folder] of folders.entries()) {
-      const account = listed[index]!;
-      if (!folder.signedIn) {
-        accounts.push({
-          ...account,
-          status: "error",
-          entries: [],
-          fetchedAt: null,
-          message: "Not signed in.",
-        });
-        continue;
-      }
-      const reader = readerFor(folder);
-      const willRun = refresh || !reader.isFresh();
-      if (willRun && ran && gapMs > 0) await sleep(gapMs);
-      accounts.push({ ...account, ...(await reader.get(refresh)) });
-      if (willRun) ran = true;
-    }
+  function usageFromAccounts(
+    accounts: AgyAccountUsage[],
+    requestedAccount: string | null,
+  ): AgyUsage {
     const active = accounts.find((account) => account.active);
     return {
       status: active?.status ?? "error",
@@ -249,6 +251,79 @@ export function createAgyAccountsUsageReader(
     };
   }
 
+  function unsignedReading(account: AgyAccount): AgyAccountUsage {
+    return {
+      ...account,
+      status: "error",
+      entries: [],
+      fetchedAt: null,
+      message: "Not signed in.",
+    };
+  }
+
+  async function readAll(refresh: boolean): Promise<AgyUsage> {
+    const folders = listAntigravityAccounts(env);
+    if (folders.length === 0) return own.get(refresh);
+    const started = new Map(
+      folders
+        .filter((folder) => folder.signedIn)
+        .map((folder) => [folder.home, readerFor(folder).generation()]),
+    );
+    const { accounts: listed, requestedAccount } = readAgyAccounts(env, folders);
+    const accounts: AgyAccountUsage[] = [];
+    let ran = false;
+    for (const [index, folder] of folders.entries()) {
+      const account = listed[index]!;
+      if (!folder.signedIn) {
+        accounts.push(unsignedReading(account));
+        continue;
+      }
+      const reader = readerFor(folder);
+      // A per-account refresh may already be running, or may have finished since this walk
+      // started; share that result instead of starting a second CLI run.
+      if (reader.isInFlight()) {
+        accounts.push({ ...account, ...(await reader.get(true)) });
+        continue;
+      }
+      if (reader.generation() > (started.get(folder.home) ?? 0)) {
+        accounts.push({ ...account, ...(await reader.get(false)) });
+        continue;
+      }
+      const willRun = refresh || !reader.isFresh();
+      if (willRun && ran && gapMs > 0) await sleep(gapMs);
+      accounts.push({ ...account, ...(await reader.get(refresh)) });
+      if (willRun) ran = true;
+    }
+    return usageFromAccounts(accounts, requestedAccount);
+  }
+
+  async function getAccount(name: string): Promise<AgyUsage> {
+    const folders = listAntigravityAccounts(env);
+    const folder = folders.find((candidate) => candidate.name === name);
+    if (!folder) throw new AntigravityAccountError(`There is no Antigravity account "${name}".`);
+    const { accounts: listed, requestedAccount } = readAgyAccounts(env, folders);
+    const accounts: AgyAccountUsage[] = [];
+    for (const [index, current] of folders.entries()) {
+      const account = listed[index]!;
+      if (!current.signedIn) {
+        accounts.push(unsignedReading(account));
+        continue;
+      }
+      const reader = readerFor(current);
+      if (current.name === name) {
+        accounts.push({ ...account, ...(await reader.get(true)) });
+        continue;
+      }
+      // Other accounts come from cache, even if it has expired; never start a run for them.
+      const cached = reader.peek();
+      accounts.push({
+        ...account,
+        ...(cached ?? { status: "ok", entries: [], fetchedAt: null, message: null }),
+      });
+    }
+    return usageFromAccounts(accounts, requestedAccount);
+  }
+
   return {
     async get(refresh = false): Promise<AgyUsage> {
       // Callers share one walk, including an explicit refresh, so a second click does not start
@@ -258,5 +333,7 @@ export function createAgyAccountsUsageReader(
       });
       return inFlight;
     },
+    /** Re-reads one account and returns every account, the others from cache, with no pause. */
+    getAccount,
   };
 }
