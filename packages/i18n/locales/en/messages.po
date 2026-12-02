@@ -14149,3 +14149,35 @@ msgstr "Zero data retention"
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "ZIP or postal code"
 msgstr "ZIP or postal code"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Antigravity quota"
+msgstr "Antigravity quota"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Updated {fetchedAt}"
+msgstr "Updated {fetchedAt}"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Refresh Antigravity quota"
+msgstr "Refresh Antigravity quota"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Reading the quota…"
+msgstr "Reading the quota…"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "The quota could not be read."
+msgstr "The quota could not be read."
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Refreshing failed. Showing the last reading."
+msgstr "Refreshing failed. Showing the last reading."
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "{left}% left"
+msgstr "{left}% left"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Resets {reset}"
+msgstr "Resets {reset}"

@@ -1,0 +1,121 @@
+import { Trans, useLingui } from "@lingui/react/macro";
+import type { AgyUsageEntry } from "@rakazo/contracts";
+import { Button, Progress, SectionHeading } from "@rakazo/ui-web";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { RefreshCw } from "lucide-react";
+import { useState } from "react";
+import { useSpaceQueries } from "../../lib/query/query";
+
+function groupEntries(entries: AgyUsageEntry[]) {
+  const groups = new Map<string, AgyUsageEntry[]>();
+  for (const entry of entries) groups.set(entry.group, [...(groups.get(entry.group) ?? []), entry]);
+  return [...groups];
+}
+
+function QuotaRow({ entry }: { entry: AgyUsageEntry }) {
+  const { t, i18n } = useLingui();
+  const left = Math.round(entry.percentRemaining);
+  const reset = entry.resetsAt
+    ? new Intl.DateTimeFormat(i18n.locale, { dateStyle: "medium", timeStyle: "short" }).format(
+        new Date(entry.resetsAt),
+      )
+    : null;
+  return (
+    <div className="min-w-0">
+      <div className="flex items-baseline justify-between gap-2 text-body-sm">
+        <span className="truncate text-muted-foreground">{entry.limit}</span>
+        <span className="tabular-nums text-foreground">{t`${left}% left`}</span>
+      </div>
+      <Progress
+        value={left}
+        aria-label={entry.limit}
+        className="mt-1.5 [&_[data-slot=progress-indicator]]:bg-link"
+      />
+      {reset ? (
+        <p className="mt-1.5 truncate text-label text-muted-foreground">{t`Resets ${reset}`}</p>
+      ) : null}
+    </div>
+  );
+}
+
+/** What the Antigravity CLI on this server has left; absent on deployments that don't run it. */
+export function AgyQuota() {
+  const { t, i18n } = useLingui();
+  const queries = useSpaceQueries();
+  const queryClient = useQueryClient();
+  const options = queries.usage.agy.queryOptions({ input: {} });
+  const { data, isPending, isError } = useQuery({ ...options, staleTime: 60_000 });
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshFailed, setRefreshFailed] = useState(false);
+
+  if (data?.status === "disabled") return null;
+  // A member who may not see it (403) gets no card rather than an error.
+  if (isError && !data) return null;
+
+  const refresh = async () => {
+    setRefreshing(true);
+    setRefreshFailed(false);
+    try {
+      queryClient.setQueryData(options.queryKey, await queries.usage.agy.call({ refresh: true }));
+    } catch {
+      setRefreshFailed(true);
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const fetchedAt = data?.fetchedAt
+    ? new Intl.DateTimeFormat(i18n.locale, { timeStyle: "short" }).format(new Date(data.fetchedAt))
+    : null;
+
+  return (
+    <div data-testid="agy-quota" className="mb-3 rounded-xl border border-border">
+      <div className="flex items-center justify-between gap-3 px-4 pt-3">
+        <SectionHeading variant="label">
+          <Trans>Antigravity quota</Trans>
+        </SectionHeading>
+        <div className="flex items-center gap-2">
+          {fetchedAt ? (
+            <span className="text-label text-muted-foreground">{t`Updated ${fetchedAt}`}</span>
+          ) : null}
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t`Refresh Antigravity quota`}
+            disabled={refreshing || isPending}
+            onClick={() => void refresh()}
+          >
+            <RefreshCw className={refreshing ? "animate-spin" : undefined} aria-hidden />
+          </Button>
+        </div>
+      </div>
+      {isPending ? (
+        <p className="px-4 py-3 text-body text-muted-foreground" role="status">
+          <Trans>Reading the quota…</Trans>
+        </p>
+      ) : data?.status === "error" ? (
+        <p className="px-4 py-3 text-body text-destructive" role="alert">
+          {data.message ?? t`The quota could not be read.`}
+        </p>
+      ) : (
+        <div className="divide-y divide-border">
+          {groupEntries(data?.entries ?? []).map(([group, entries]) => (
+            <div key={group} className="px-4 py-3">
+              <div className="mb-2.5 text-body font-medium text-foreground">{group}</div>
+              <div className="grid grid-cols-2 gap-x-5 gap-y-3">
+                {entries.map((entry) => (
+                  <QuotaRow key={entry.limit} entry={entry} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      {refreshFailed ? (
+        <p className="px-4 pb-3 text-body-sm text-destructive" role="alert">
+          <Trans>Refreshing failed. Showing the last reading.</Trans>
+        </p>
+      ) : null}
+    </div>
+  );
+}

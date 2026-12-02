@@ -3,6 +3,7 @@ import * as z from "zod";
 import { AnalyticsAppVersion, AnalyticsSurface } from "../account/analytics.js";
 import { Id } from "../ids.js";
 import { AccessGrantInputSchema, AccessGrantSchema } from "./access-grants.js";
+import { AgyUsageInputSchema, AgyUsageSchema } from "./agy-usage.js";
 import {
   BillingClientSchema,
   BillingStatusSchema,
@@ -118,6 +119,8 @@ export const billingRpc = {
     breakdown: oc.input(UsageBreakdownInputSchema).output(UsageBreakdownSchema),
     /** Subscription sign-ins whose allowance could be read; others are left out. */
     limits: oc.output(z.array(PlanLimitsSchema)),
+    /** What the Antigravity CLI reports as left of its allowances; `refresh` skips the short cache. */
+    agy: oc.input(AgyUsageInputSchema).output(AgyUsageSchema),
   },
   /** The account's spending limit for payments its bots make. */
   spendingLimit: {

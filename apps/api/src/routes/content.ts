@@ -3,6 +3,7 @@ import type { ExportManifest, UsageRecord } from "@rakazo/contracts";
 import { attachmentMaxBytes, resolveBotAvatarSet } from "@rakazo/contracts";
 import { AttachmentValidationError, ClientError } from "@rakazo/core";
 import { IsolationError, LISTED_ARTIFACT, parseComputerMode } from "@rakazo/db";
+import { requireAdmin } from "../auth/admins.js";
 import { requireIdentityConfirmation } from "../auth/identity-confirmation.js";
 import { MEDIA_OPERATION_KINDS, readUsageBreakdown } from "../billing/usage-breakdown.js";
 import {
@@ -17,12 +18,19 @@ import {
 import { querySpaceSearch } from "../content/search.js";
 import { listSpaceRuns } from "../threads/runs.js";
 import { loadAllMessages } from "../threads/thread-message-pages.js";
+import { createAgyUsageReader } from "../usage/agy-usage.js";
 import type { RouterContext } from "./context.js";
 
 const EXPORT_MESSAGE_PAGE_SIZE = 500;
 
 export function contentRoutes(ctx: RouterContext) {
   const { deps, repos, favicons, groupRepos, authed, refreshExpiredCredential } = ctx;
+  let agyUsageReader: ReturnType<typeof createAgyUsageReader> | undefined;
+  const agyUsage = () =>
+    (agyUsageReader ??= createAgyUsageReader({
+      binaryPath: deps.env.agyBinPath,
+      defaultProvider: deps.env.defaultProvider,
+    }));
   return {
     artifacts: {
       list: authed.artifacts.list.handler(async ({ context, input }) => {
@@ -147,6 +155,11 @@ export function contentRoutes(ctx: RouterContext) {
           (secretId, provider) => refreshExpiredCredential(context.actor, secretId, provider),
         ),
       ),
+      agy: authed.usage.agy.handler(async ({ context, input }) => {
+        // With admins configured only they see the host's allowance; otherwise any signed-in member.
+        if ((deps.env.adminEmails ?? []).length > 0) await requireAdmin(deps, context.actor.userId);
+        return agyUsage().get(input.refresh);
+      }),
       summary: authed.usage.summary.handler(async ({ context }) => {
         const where = {
           spaceId: context.actor.spaceId,
