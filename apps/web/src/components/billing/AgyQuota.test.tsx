@@ -33,7 +33,9 @@ vi.mock("../../lib/query/query", async (importOriginal) => ({
   }),
 }));
 
+import { TooltipProvider } from "@rakazo/ui-web";
 import { AgyQuota } from "./AgyQuota";
+import { AgyQuotaHint } from "./AgyQuotaHint";
 
 const settle = () => act(flush);
 
@@ -138,12 +140,31 @@ it("lists every account, marks the active one, and switches all bots to another"
     ],
     requestedAccount: null,
   };
-  agy.read.mockResolvedValueOnce(before).mockResolvedValue({
-    ...before,
-    accounts: [account("main"), account("work", { active: true }), before.accounts[2]!],
+  agy.read.mockResolvedValue(before);
+  agy.setActive.mockResolvedValue({
+    accounts: [
+      { name: "main", signedIn: true, active: false, email: null },
+      { name: "work", signedIn: true, active: true, email: null },
+      { name: "spare", signedIn: false, active: false, email: null },
+    ],
+    requestedAccount: null,
   });
-  agy.setActive.mockResolvedValue({ accounts: [], requestedAccount: null });
-  const { container, root } = await show();
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  await act(async () => {
+    root.render(
+      <TooltipProvider delay={0}>
+        <QueryClientProvider
+          client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+        >
+          <AgyQuotaHint onOpenUsage={() => {}} />
+          <AgyQuota />
+        </QueryClientProvider>
+      </TooltipProvider>,
+    );
+  });
+  await settle();
   const work = () => container.querySelector("[data-testid=agy-account-work]")!;
   expect(container.querySelector("[data-testid=agy-account-main]")?.textContent).toContain(
     "Active",
@@ -163,7 +184,10 @@ it("lists every account, marks the active one, and switches all bots to another"
   });
   await settle();
   expect(agy.setActive).toHaveBeenCalledWith({ name: "work" });
+  expect(agy.call).not.toHaveBeenCalled();
+  expect(agy.read).toHaveBeenCalledTimes(1);
   expect(work().textContent).toContain("Active");
+  expect(container.querySelector("[data-testid=agy-hint-name]")?.textContent).toBe("work");
   act(() => root.unmount());
 });
 

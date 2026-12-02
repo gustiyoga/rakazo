@@ -1,10 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { AgyAccountUsage, AgyUsageEntry } from "@rakazo/contracts";
+import type { AgyAccountUsage, AgyUsage, AgyUsageEntry } from "@rakazo/contracts";
 import { Badge, Button, Progress, SectionHeading } from "@rakazo/ui-web";
 import { useQueryClient } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
-import { useAgyUsageQuery } from "./agy-usage-query";
+import { applyAgyAccounts, useAgyUsageQuery } from "./agy-usage-query";
 
 function groupEntries(entries: AgyUsageEntry[]) {
   const groups = new Map<string, AgyUsageEntry[]>();
@@ -51,6 +51,9 @@ function QuotaReading({
         {reading.message ?? t`The quota could not be read.`}
       </p>
     );
+  }
+  if (reading?.message && (reading.entries?.length ?? 0) === 0) {
+    return <p className="px-4 py-3 text-body text-muted-foreground">{reading.message}</p>;
   }
   return (
     <div className="divide-y divide-border">
@@ -178,7 +181,12 @@ export function AgyQuota() {
     setSwitching(true);
     setSwitchFailed(null);
     try {
-      await queries.usage.agySetActive.call({ name });
+      const listed = await queries.usage.agySetActive.call({ name });
+      // Flip the active flag on the cached reading so the card and sidebar badge update
+      // immediately, without starting a new quota walk.
+      queryClient.setQueryData(queryKey, (current: AgyUsage | undefined) =>
+        current ? applyAgyAccounts(current, listed) : current,
+      );
     } catch (error) {
       setSwitchFailed(
         error instanceof Error && error.message
@@ -188,8 +196,6 @@ export function AgyQuota() {
       setSwitching(false);
       return;
     }
-    // The switch is saved; the card catches up from the next reading, cached or not.
-    await queryClient.invalidateQueries({ queryKey: queryKey });
     setSwitching(false);
   };
 

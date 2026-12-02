@@ -1,7 +1,12 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
+import {
+  AGY_QUOTA_CACHE_FILE,
+  AGY_QUOTA_CACHE_MAX_BYTES,
+  loadAgyQuotaCache,
+} from "./agy-quota-cache.js";
 import {
   AGY_ACCOUNT_GAP_MS,
   createAgyAccountsUsageReader,
@@ -130,7 +135,12 @@ describe("createAgyAccountsUsageReader", () => {
       { binaryPath, defaultProvider: "antigravity-cli" },
       { run, env: { ANTIGRAVITY_ACCOUNTS_DIR: "/nonexistent/agy" }, gapMs: 0 },
     );
-    const usage = await reader.get();
+    const unused = await reader.get();
+    expect(unused.status).toBe("ok");
+    expect(unused.message).toBe("Not checked yet.");
+    expect(unused.accounts).toBeUndefined();
+    expect(run).not.toHaveBeenCalled();
+    const usage = await reader.get(true);
     expect(usage.status).toBe("ok");
     expect(usage.accounts).toBeUndefined();
     expect(run).toHaveBeenCalledWith(binaryPath, undefined);
@@ -147,7 +157,7 @@ describe("createAgyAccountsUsageReader", () => {
       { binaryPath, defaultProvider: "antigravity-cli" },
       { run, env, gapMs: 0 },
     );
-    const usage = await reader.get();
+    const usage = await reader.get(true);
     expect(run).toHaveBeenCalledTimes(2);
     expect(run.mock.calls.map(([, account]) => account?.name)).toEqual(["main", "work"]);
     expect(
@@ -218,7 +228,7 @@ describe("createAgyAccountsUsageReader", () => {
       { binaryPath, defaultProvider: "antigravity-cli" },
       { run, env: { ANTIGRAVITY_ACCOUNTS_DIR: root }, sleep },
     );
-    await reader.get();
+    await reader.get(true);
     expect(maxConcurrent).toBe(1);
     expect(run).toHaveBeenCalledTimes(2);
     expect(sleep).toHaveBeenCalledTimes(1);
@@ -238,7 +248,7 @@ describe("createAgyAccountsUsageReader", () => {
       { binaryPath, defaultProvider: "antigravity-cli" },
       { run, env: { ANTIGRAVITY_ACCOUNTS_DIR: root }, sleep },
     );
-    await reader.get();
+    await reader.get(true);
     expect(run).toHaveBeenCalledTimes(2);
     await Promise.all([reader.get(true), reader.get(true)]);
     expect(run).toHaveBeenCalledTimes(4);
@@ -257,7 +267,7 @@ describe("createAgyAccountsUsageReader", () => {
       { binaryPath, defaultProvider: "antigravity-cli" },
       { run, env: { ANTIGRAVITY_ACCOUNTS_DIR: root }, sleep },
     );
-    await reader.get();
+    await reader.get(true);
     expect(run).toHaveBeenCalledTimes(2);
     run.mockClear();
     sleep.mockClear();
@@ -331,6 +341,144 @@ describe("createAgyAccountsUsageReader", () => {
     expect(mainOnly.accounts?.find((account) => account.name === "main")?.status).toBe("ok");
     expect(workOnly.accounts?.find((account) => account.name === "work")?.status).toBe("ok");
     // The walk must not re-run work after the per-account refresh already did.
+    expect(run).toHaveBeenCalledTimes(2);
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it("an ordinary load reuses a past reading after the one-minute cache expires, without a new run", async () => {
+    const root = accountsRoot({ main: true, work: true });
+    let time = 1_000;
+    const run = vi.fn().mockResolvedValue(SAMPLE);
+    const reader = createAgyAccountsUsageReader(
+      { binaryPath, defaultProvider: "antigravity-cli" },
+      { run, env: { ANTIGRAVITY_ACCOUNTS_DIR: root }, gapMs: 0, now: () => time },
+    );
+    await reader.get(true);
+    expect(run).toHaveBeenCalledTimes(2);
+    time += 61_000;
+    await reader.get();
+    expect(run).toHaveBeenCalledTimes(2);
+    await reader.get(true);
+    expect(run).toHaveBeenCalledTimes(4);
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it("does not start the CLI on an ordinary load when nothing has been checked", async () => {
+    const root = accountsRoot({ main: true, work: true });
+    const run = vi.fn().mockResolvedValue(SAMPLE);
+    const reader = createAgyAccountsUsageReader(
+      { binaryPath, defaultProvider: "antigravity-cli" },
+      { run, env: { ANTIGRAVITY_ACCOUNTS_DIR: root }, gapMs: 0 },
+    );
+    const usage = await reader.get();
+    expect(run).not.toHaveBeenCalled();
+    expect(
+      usage.accounts?.map(({ name, message, entries }) => ({
+        name,
+        message,
+        entries: entries.length,
+      })),
+    ).toEqual([
+      { name: "main", message: "Not checked yet.", entries: 0 },
+      { name: "work", message: "Not checked yet.", entries: 0 },
+    ]);
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it("writes a mode-600 cache of the last reading, without token fields, and reloads it after a restart", async () => {
+    const root = accountsRoot({ main: true, work: true });
+    writeFileSync(join(root, ".active"), "work\n");
+    writeFileSync(
+      join(root, "main", ".gemini", "antigravity-cli", "antigravity-oauth-token"),
+      JSON.stringify({ token: "secret", id_token_email: "main@example.com" }),
+    );
+    writeFileSync(
+      join(root, "work", ".gemini", "antigravity-cli", "antigravity-oauth-token"),
+      JSON.stringify({ token: "secret", id_token_email: "work@example.com" }),
+    );
+    const run = vi.fn().mockResolvedValue(SAMPLE);
+    const first = createAgyAccountsUsageReader(
+      { binaryPath, defaultProvider: "antigravity-cli" },
+      { run, env: { ANTIGRAVITY_ACCOUNTS_DIR: root }, gapMs: 0 },
+    );
+    await first.get(true);
+    expect(run).toHaveBeenCalledTimes(2);
+    const path = join(root, AGY_QUOTA_CACHE_FILE);
+    expect(statSync(path).mode & 0o777).toBe(0o600);
+    const raw = readFileSync(path, "utf8");
+    expect(raw).not.toContain("token");
+    expect(raw).not.toContain("secret");
+    const saved = loadAgyQuotaCache(root);
+    expect(
+      saved?.accounts.map(({ name, email, checkedAt }) => ({ name, email, checkedAt })),
+    ).toEqual([
+      { name: "main", email: "main@example.com", checkedAt: expect.any(String) },
+      { name: "work", email: "work@example.com", checkedAt: expect.any(String) },
+    ]);
+
+    const runAgain = vi.fn().mockResolvedValue(SAMPLE);
+    const restarted = createAgyAccountsUsageReader(
+      { binaryPath, defaultProvider: "antigravity-cli" },
+      { run: runAgain, env: { ANTIGRAVITY_ACCOUNTS_DIR: root }, gapMs: 0 },
+    );
+    const usage = await restarted.get();
+    expect(runAgain).not.toHaveBeenCalled();
+    expect(usage.accounts?.find((account) => account.name === "work")?.active).toBe(true);
+    expect(usage.entries[0]?.percentRemaining).toBe(97);
+    expect(usage.fetchedAt).toBe(
+      saved?.accounts.find((account) => account.name === "work")?.checkedAt,
+    );
+    expect(usage.accounts?.find((account) => account.name === "main")?.email).toBe(
+      "main@example.com",
+    );
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it("ignores a corrupt or oversized cache file and still does not start the CLI", async () => {
+    const root = accountsRoot({ main: true });
+    writeFileSync(join(root, AGY_QUOTA_CACHE_FILE), "{ not json", { mode: 0o600 });
+    const run = vi.fn().mockResolvedValue(SAMPLE);
+    const broken = createAgyAccountsUsageReader(
+      { binaryPath, defaultProvider: "antigravity-cli" },
+      { run, env: { ANTIGRAVITY_ACCOUNTS_DIR: root }, gapMs: 0 },
+    );
+    const usage = await broken.get();
+    expect(run).not.toHaveBeenCalled();
+    expect(usage.accounts?.[0]?.message).toBe("Not checked yet.");
+
+    writeFileSync(join(root, AGY_QUOTA_CACHE_FILE), "x".repeat(AGY_QUOTA_CACHE_MAX_BYTES + 8));
+    const oversized = createAgyAccountsUsageReader(
+      { binaryPath, defaultProvider: "antigravity-cli" },
+      { run, env: { ANTIGRAVITY_ACCOUNTS_DIR: root }, gapMs: 0 },
+    );
+    const again = await oversized.get();
+    expect(run).not.toHaveBeenCalled();
+    expect(again.accounts?.[0]?.message).toBe("Not checked yet.");
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it("drops cache entries for account folders that no longer exist", async () => {
+    const root = accountsRoot({ main: true, work: true });
+    const run = vi.fn().mockResolvedValue(SAMPLE);
+    const reader = createAgyAccountsUsageReader(
+      { binaryPath, defaultProvider: "antigravity-cli" },
+      { run, env: { ANTIGRAVITY_ACCOUNTS_DIR: root }, gapMs: 0 },
+    );
+    await reader.get(true);
+    expect(loadAgyQuotaCache(root)?.accounts.map((account) => account.name)).toEqual([
+      "main",
+      "work",
+    ]);
+    rmSync(join(root, "work"), { recursive: true, force: true });
+    const runAgain = vi.fn().mockResolvedValue(SAMPLE);
+    const restarted = createAgyAccountsUsageReader(
+      { binaryPath, defaultProvider: "antigravity-cli" },
+      { run: runAgain, env: { ANTIGRAVITY_ACCOUNTS_DIR: root }, gapMs: 0 },
+    );
+    const usage = await restarted.get();
+    expect(runAgain).not.toHaveBeenCalled();
+    expect(usage.accounts?.map((account) => account.name)).toEqual(["main"]);
+    expect(loadAgyQuotaCache(root)?.accounts.map((account) => account.name)).toEqual(["main"]);
     expect(run).toHaveBeenCalledTimes(2);
     rmSync(root, { recursive: true, force: true });
   });

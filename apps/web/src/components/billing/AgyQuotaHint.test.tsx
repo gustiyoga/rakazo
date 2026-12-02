@@ -78,6 +78,8 @@ const account = (name: string, extra: Partial<AgyAccountUsage> = {}): AgyAccount
   ...extra,
 });
 
+const NOW = Date.parse("2026-12-02T02:03:00.000Z");
+
 async function show(onOpenUsage = vi.fn(), mini = false) {
   const container = document.createElement("div");
   document.body.append(container);
@@ -88,7 +90,7 @@ async function show(onOpenUsage = vi.fn(), mini = false) {
         <QueryClientProvider
           client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
         >
-          <AgyQuotaHint mini={mini} onOpenUsage={onOpenUsage} />
+          <AgyQuotaHint mini={mini} onOpenUsage={onOpenUsage} now={() => NOW} />
         </QueryClientProvider>
       </TooltipProvider>,
     );
@@ -113,11 +115,13 @@ it("shows the active account and its tightest Gemini remainder, and opens Usage 
   });
   const { container, root, onOpenUsage } = await show();
   const hint = container.querySelector("[data-testid=agy-quota-hint]")!;
-  expect(hint.textContent).toContain("main");
-  expect(hint.textContent).toContain("40% left");
-  expect(hint.textContent).not.toContain("work");
+  expect(hint.querySelector("[data-testid=agy-hint-name]")?.textContent).toBe("main");
+  expect(hint.textContent).toMatch(/G\s*97\s*·\s*40/);
+  expect(hint.textContent).toMatch(/C\s*90\s*·\s*89/);
+  expect(hint.querySelector("[data-testid=agy-hint-name]")?.textContent).not.toBe("work");
   const button = hint.querySelector("button")!;
   expect(button.getAttribute("aria-label")).toBe("Antigravity quota for main");
+  expect(hint.querySelector("[data-testid=agy-hint-refresh]")).not.toBeNull();
   await act(async () => button.click());
   expect(onOpenUsage).toHaveBeenCalledOnce();
   act(() => root.unmount());
@@ -148,6 +152,7 @@ it("lists every limit in the tooltip", async () => {
   expect(tooltip.textContent).toContain("Claude and GPT models");
   expect(tooltip.textContent).toContain("40%");
   expect(tooltip.textContent).toContain("Resets");
+  expect(tooltip.textContent).toContain("Checked 3 minutes ago");
   act(() => root.unmount());
 });
 
@@ -163,7 +168,7 @@ it("hides when the deployment does not run agy or the user cannot see it", async
   act(() => hidden.root.unmount());
 });
 
-it("fits the collapsed rail with only the percent", async () => {
+it("fits the collapsed rail with stacked compact numbers and no account name", async () => {
   agy.read.mockResolvedValue({
     status: "ok",
     fetchedAt: "2026-12-02T02:00:00.000Z",
@@ -174,7 +179,45 @@ it("fits the collapsed rail with only the percent", async () => {
   });
   const { container, root } = await show(vi.fn(), true);
   const hint = container.querySelector("[data-testid=agy-quota-hint]")!;
-  expect(hint.textContent).toBe("40%");
-  expect(hint.textContent).not.toContain("main");
+  expect(hint.textContent).toMatch(/G\s*97\s*·\s*40/);
+  expect(hint.textContent).toMatch(/C\s*90\s*·\s*89/);
+  expect(hint.querySelector("[data-testid=agy-hint-name]")).toBeNull();
+  expect(hint.querySelector("[data-testid=agy-hint-refresh]")).toBeNull();
+  act(() => root.unmount());
+});
+
+it("refreshes only the active account from the badge", async () => {
+  agy.read.mockResolvedValue({
+    status: "ok",
+    fetchedAt: "2026-12-02T02:00:00.000Z",
+    message: null,
+    entries,
+    accounts: [account("main", { active: true }), account("work")],
+    requestedAccount: null,
+  });
+  agy.call.mockResolvedValue({
+    status: "ok",
+    fetchedAt: "2026-12-02T02:03:00.000Z",
+    message: null,
+    entries: [{ ...entries[0]!, percentRemaining: 50 }, ...entries.slice(1)],
+    accounts: [
+      account("main", {
+        active: true,
+        entries: [{ ...entries[0]!, percentRemaining: 50 }, ...entries.slice(1)],
+      }),
+      account("work"),
+    ],
+    requestedAccount: null,
+  });
+  const { container, root } = await show();
+  await act(async () => {
+    container.querySelector<HTMLButtonElement>("[data-testid=agy-hint-refresh]")?.click();
+  });
+  await settle();
+  expect(agy.call).toHaveBeenCalledWith({ account: "main" });
+  expect(agy.call).not.toHaveBeenCalledWith({ refresh: true });
+  expect(container.querySelector("[data-testid=agy-quota-hint]")?.textContent).toMatch(
+    /G\s*50\s*·\s*40/,
+  );
   act(() => root.unmount());
 });

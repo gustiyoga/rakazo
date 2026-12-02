@@ -34,6 +34,8 @@ describe("listAntigravityAccounts", () => {
   it("lists account folders by name, with whether each is signed in", () => {
     const env = accountsRoot({ work: false, main: true, "Bad Name": true, ".hidden": true });
     writeFileSync(join(root!, "notes"), "a file, not an account");
+    writeFileSync(join(root!, ".quota-cache.json"), '{ "version": 1, "accounts": [] }\n');
+    writeFileSync(join(root!, ".active"), "main\n");
     expect(listAntigravityAccounts(env)).toEqual([
       { name: "main", home: join(root!, "main"), signedIn: true, email: undefined },
       { name: "work", home: join(root!, "work"), signedIn: false, email: undefined },

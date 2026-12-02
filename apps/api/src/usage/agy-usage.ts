@@ -7,6 +7,7 @@ import {
   AntigravityAccountError,
   activeAntigravityAccount,
   antigravityAccountEnv,
+  antigravityAccountsDir,
   listAntigravityAccounts,
 } from "@rakazo/adapters";
 import type {
@@ -17,6 +18,13 @@ import type {
   AgyUsageEntry,
 } from "@rakazo/contracts";
 import { getLogger } from "@rakazo/logging";
+import {
+  isUncheckedAgyUsage,
+  loadAgyQuotaCache,
+  saveAgyQuotaCache,
+  UNCHECKED_AGY_USAGE,
+  usageFromCacheEntry,
+} from "./agy-quota-cache.js";
 
 const RUN_TIMEOUT_MS = 30_000;
 const OK_CACHE_MS = 60_000;
@@ -166,6 +174,11 @@ export function createAgyUsageReader(
     generation(): number {
       return cached?.generation ?? 0;
     },
+    /** Stores a reading from disk or a test without starting a CLI run. */
+    seed(value: AgyUsage): void {
+      if (cached) return;
+      cached = { value, expiresAt: now(), generation: 1 };
+    },
     async get(refresh = false): Promise<AgyUsage> {
       if (!refresh && cached && cached.expiresAt > now()) return cached.value;
       inFlight ??= read()
@@ -206,8 +219,10 @@ export function readAgyAccounts(
 
 /**
  * Every account folder's quota, one account at a time, each cached as `createAgyUsageReader`
- * caches. A signed-out account is not run, since the CLI would wait for a sign-in. Without account
- * folders this reads the server user's own sign-in, as before accounts existed.
+ * caches and also kept in `.quota-cache.json` under the accounts root. A signed-out account is
+ * not run, since the CLI would wait for a sign-in. Without account folders this reads the server
+ * user's own sign-in, as before accounts existed. An ordinary `get()` never starts the CLI: it
+ * returns the memory or disk reading, or "Not checked yet." when neither exists.
  */
 export function createAgyAccountsUsageReader(
   settings: AgyUsageSettings,
@@ -235,6 +250,7 @@ export function createAgyAccountsUsageReader(
     return reader;
   };
   let inFlight: Promise<AgyUsage> | null = null;
+  let loadedFromDisk = false;
 
   function usageFromAccounts(
     accounts: AgyAccountUsage[],
@@ -261,9 +277,96 @@ export function createAgyAccountsUsageReader(
     };
   }
 
-  async function readAll(refresh: boolean): Promise<AgyUsage> {
+  function hydrateFromDisk() {
+    if (loadedFromDisk) return;
+    loadedFromDisk = true;
+    const root = antigravityAccountsDir(env);
+    const file = loadAgyQuotaCache(root);
+    if (!file) return;
     const folders = listAntigravityAccounts(env);
-    if (folders.length === 0) return own.get(refresh);
+    if (folders.length === 0) {
+      if (file.home) own.seed(usageFromCacheEntry(file.home));
+      return;
+    }
+    const known = new Map(folders.map((folder) => [folder.name, folder]));
+    let dropped = file.accounts.length;
+    for (const entry of file.accounts) {
+      const folder = known.get(entry.name);
+      if (!folder) continue;
+      readerFor(folder).seed(usageFromCacheEntry(entry));
+      dropped -= 1;
+    }
+    // Folders that no longer exist are not seeded; rewrite the file if any were dropped, or if
+    // a leftover home reading would be kept beside real account folders.
+    if (dropped > 0 || file.home) persistToDisk();
+  }
+
+  function persistToDisk() {
+    const root = antigravityAccountsDir(env);
+    const folders = listAntigravityAccounts(env);
+    if (folders.length === 0) {
+      const home = own.peek();
+      saveAgyQuotaCache(root, {
+        version: 1,
+        accounts: [],
+        ...(home && !isUncheckedAgyUsage(home)
+          ? {
+              home: {
+                status: home.status,
+                entries: home.entries,
+                checkedAt: home.fetchedAt,
+                message: home.message,
+              },
+            }
+          : {}),
+      });
+      return;
+    }
+    const { accounts: listed } = readAgyAccounts(env, folders);
+    const accounts = folders.flatMap((folder, index) => {
+      const reading = readerFor(folder).peek();
+      if (!reading || isUncheckedAgyUsage(reading)) return [];
+      const meta = listed[index]!;
+      return [
+        {
+          name: folder.name,
+          email: meta.email,
+          status: reading.status,
+          entries: reading.entries,
+          checkedAt: reading.fetchedAt,
+          message: reading.message,
+        },
+      ];
+    });
+    saveAgyQuotaCache(root, { version: 1, accounts });
+  }
+
+  function readCached(): AgyUsage {
+    hydrateFromDisk();
+    const folders = listAntigravityAccounts(env);
+    if (folders.length === 0) return own.peek() ?? UNCHECKED_AGY_USAGE;
+    const { accounts: listed, requestedAccount } = readAgyAccounts(env, folders);
+    const accounts: AgyAccountUsage[] = [];
+    for (const [index, folder] of folders.entries()) {
+      const account = listed[index]!;
+      if (!folder.signedIn) {
+        accounts.push(unsignedReading(account));
+        continue;
+      }
+      const cached = readerFor(folder).peek();
+      accounts.push({ ...account, ...(cached ?? UNCHECKED_AGY_USAGE) });
+    }
+    return usageFromAccounts(accounts, requestedAccount);
+  }
+
+  async function refreshAll(): Promise<AgyUsage> {
+    hydrateFromDisk();
+    const folders = listAntigravityAccounts(env);
+    if (folders.length === 0) {
+      const value = await own.get(true);
+      persistToDisk();
+      return value;
+    }
     const started = new Map(
       folders
         .filter((folder) => folder.signedIn)
@@ -286,18 +389,23 @@ export function createAgyAccountsUsageReader(
         continue;
       }
       if (reader.generation() > (started.get(folder.home) ?? 0)) {
-        accounts.push({ ...account, ...(await reader.get(false)) });
-        continue;
+        const cached = reader.peek();
+        if (cached) {
+          accounts.push({ ...account, ...cached });
+          continue;
+        }
       }
-      const willRun = refresh || !reader.isFresh();
-      if (willRun && ran && gapMs > 0) await sleep(gapMs);
-      accounts.push({ ...account, ...(await reader.get(refresh)) });
-      if (willRun) ran = true;
+      if (ran && gapMs > 0) await sleep(gapMs);
+      accounts.push({ ...account, ...(await reader.get(true)) });
+      ran = true;
     }
-    return usageFromAccounts(accounts, requestedAccount);
+    const usage = usageFromAccounts(accounts, requestedAccount);
+    persistToDisk();
+    return usage;
   }
 
   async function getAccount(name: string): Promise<AgyUsage> {
+    hydrateFromDisk();
     const folders = listAntigravityAccounts(env);
     const folder = folders.find((candidate) => candidate.name === name);
     if (!folder) throw new AntigravityAccountError(`There is no Antigravity account "${name}".`);
@@ -316,19 +424,19 @@ export function createAgyAccountsUsageReader(
       }
       // Other accounts come from cache, even if it has expired; never start a run for them.
       const cached = reader.peek();
-      accounts.push({
-        ...account,
-        ...(cached ?? { status: "ok", entries: [], fetchedAt: null, message: null }),
-      });
+      accounts.push({ ...account, ...(cached ?? UNCHECKED_AGY_USAGE) });
     }
-    return usageFromAccounts(accounts, requestedAccount);
+    const usage = usageFromAccounts(accounts, requestedAccount);
+    persistToDisk();
+    return usage;
   }
 
   return {
     async get(refresh = false): Promise<AgyUsage> {
-      // Callers share one walk, including an explicit refresh, so a second click does not start
-      // another sequence while the first is still going.
-      inFlight ??= readAll(refresh).finally(() => {
+      if (!refresh) return readCached();
+      // Callers share one walk, so a second click does not start another sequence while the
+      // first is still going.
+      inFlight ??= refreshAll().finally(() => {
         inFlight = null;
       });
       return inFlight;

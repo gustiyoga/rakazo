@@ -14214,3 +14214,24 @@ msgstr ""
 #: apps/web/src/components/billing/AgyQuotaHint.tsx
 msgid "Antigravity quota for {name}"
 msgstr ""
+
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Gemini weekly and five-hour remaining"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Claude and GPT weekly and five-hour remaining"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Not yet read."
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Checked just now"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Checked {relative}"
+msgstr ""

@@ -293,8 +293,18 @@ already running finish on the account they started on, and each chat starts a fr
 the new account from its history. The choice is kept in `~/agy-accounts/.active`. If the active
 account is signed out, bots use the first signed-in account and the card says so.
 
-The sidebar, next to the account menu, shows the active account's remaining quota. Hover it for
-each limit and when it resets, or click it to open **Settings → Usage**.
+The sidebar, next to the account menu, shows the active account's four remaining limits in
+compact form. Hover it for each limit, when it resets, and when the reading was last checked, or
+click it to open **Settings → Usage**. A refresh on the badge re-reads only the active account.
+
+Quota figures are kept in memory on the API and also in `~/agy-accounts/.quota-cache.json` (mode
+0600, written atomically). That file stores only each account's last percentages, reset times,
+when it was checked, its folder name, and its Google address when one was already known. It never
+stores tokens or other sign-in fields. The web app does not poll or refetch them on its own.
+Opening the app, and the first load after a process restart, reuse the memory or disk reading
+when one exists, and never start the CLI. An account with no saved reading shows as not checked
+yet. Only the manual refresh controls — every account, one account, or the badge's active-account
+refresh — start a new CLI run, one account at a time.
 
 Once any account folder exists, the CLI no longer uses the sign-in in the user's own `~/.gemini`.
 To move an existing setup, create a folder for that account and sign it in there before the next

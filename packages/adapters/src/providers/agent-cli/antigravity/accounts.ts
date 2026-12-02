@@ -96,7 +96,11 @@ export function antigravityAccountsDir(env: NodeJS.ProcessEnv = process.env): st
   return env.ANTIGRAVITY_ACCOUNTS_DIR?.trim() || join(homedir(), "agy-accounts");
 }
 
-/** Every account folder, in name order. No root, or an unreadable one, means no accounts. */
+/**
+ * Every account folder, in name order. No root, or an unreadable one, means no accounts.
+ * Names must start with a lowercase letter or digit, so dotfiles such as `.active` and
+ * `.quota-cache.json` are never treated as accounts.
+ */
 export function listAntigravityAccounts(
   env: NodeJS.ProcessEnv = process.env,
 ): AntigravityAccount[] {
