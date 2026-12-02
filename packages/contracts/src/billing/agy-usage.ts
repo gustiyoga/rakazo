@@ -11,13 +11,44 @@ export const AgyUsageEntrySchema = z.object({
 });
 export type AgyUsageEntry = z.infer<typeof AgyUsageEntrySchema>;
 
-export const AgyUsageSchema = z.object({
+const AgyReadingShape = {
   /** `disabled` when this deployment does not run the Antigravity CLI. */
   status: z.enum(["ok", "disabled", "error"]),
   entries: z.array(AgyUsageEntrySchema),
   fetchedAt: z.string().nullable(),
   message: z.string().nullable(),
+};
+
+/** A Google account folder the CLI can run on, and whether every bot's turns run on it now. */
+export const AgyAccountSchema = z.object({
+  name: z.string(),
+  signedIn: z.boolean(),
+  active: z.boolean(),
+  /** The Google address on this sign-in, when the CLI recorded one. */
+  email: z.string().nullable(),
+});
+export type AgyAccount = z.infer<typeof AgyAccountSchema>;
+
+export const AgyAccountsSchema = z.object({
+  accounts: z.array(AgyAccountSchema),
+  /** The account saved as active while another runs because it is missing or signed out. */
+  requestedAccount: z.string().nullable(),
+});
+export type AgyAccounts = z.infer<typeof AgyAccountsSchema>;
+
+export const AgyAccountUsageSchema = AgyAccountSchema.extend(AgyReadingShape);
+export type AgyAccountUsage = z.infer<typeof AgyAccountUsageSchema>;
+
+/** The active account's reading; with account folders, every account's too. */
+export const AgyUsageSchema = z.object({
+  ...AgyReadingShape,
+  accounts: z.array(AgyAccountUsageSchema).optional(),
+  requestedAccount: z.string().nullable().optional(),
 });
 export type AgyUsage = z.infer<typeof AgyUsageSchema>;
 
 export const AgyUsageInputSchema = z.object({ refresh: z.boolean().optional() }).strict();
+
+export const AgySetActiveInputSchema = z
+  .object({ name: z.string().regex(/^[a-z0-9](?:[a-z0-9-]{0,62})$/) })
+  .strict();

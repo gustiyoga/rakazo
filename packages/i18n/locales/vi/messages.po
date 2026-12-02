@@ -14181,3 +14181,27 @@ msgstr ""
 #: apps/web/src/components/billing/AgyQuota.tsx
 msgid "Resets {reset}"
 msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Use for all bots"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Not signed in. Sign this account in on the server to use it."
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "{requested} is not signed in, so bots use the first signed-in account."
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "The account could not be switched."
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Active: {activeName} ({activeEmail})"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Active: {activeName}"
+msgstr ""

@@ -2,22 +2,32 @@ import { execFile } from "node:child_process";
 import { accessSync, constants } from "node:fs";
 import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
-import type { AgyUsage, AgyUsageEntry } from "@rakazo/contracts";
+import type { AntigravityAccount } from "@rakazo/adapters";
+import {
+  activeAntigravityAccount,
+  antigravityAccountEnv,
+  listAntigravityAccounts,
+} from "@rakazo/adapters";
+import type { AgyAccounts, AgyAccountUsage, AgyUsage, AgyUsageEntry } from "@rakazo/contracts";
 import { getLogger } from "@rakazo/logging";
 
 const RUN_TIMEOUT_MS = 30_000;
 const OK_CACHE_MS = 60_000;
 const ERROR_CACHE_MS = 10_000;
 const MAX_OUTPUT_BYTES = 64 * 1024;
+/** Pause between one account's CLI run and the next, so a refresh does not start them together. */
+export const AGY_ACCOUNT_GAP_MS = 1_500;
 
 /** Runs the CLI and returns what it printed; replaced in tests. */
-export type AgyRunner = (binary: string) => Promise<string>;
+export type AgyRunner = (binary: string, account?: AntigravityAccount) => Promise<string>;
 
 export interface AgyUsageSettings {
   /** AGY_BIN: an explicit path to the CLI. */
   binaryPath?: string;
   /** PI_DEFAULT_PROVIDER: the CLI is expected whenever it is antigravity-cli. */
   defaultProvider: string;
+  /** An account folder to read, used as the CLI's HOME; unset reads the server user's own. */
+  account?: AntigravityAccount;
 }
 
 function isExecutable(path: string): boolean {
@@ -65,12 +75,13 @@ export function parseAgyUsage(output: string): AgyUsageEntry[] {
   return entries;
 }
 
-const runAgy: AgyRunner = (binary) =>
+const runAgy: AgyRunner = (binary, account) =>
   new Promise((resolve, reject) => {
     execFile(
       binary,
       ["-p", "/usage"],
       {
+        ...(account ? { env: accountProcessEnv(account) } : {}),
         timeout: RUN_TIMEOUT_MS,
         killSignal: "SIGKILL",
         maxBuffer: MAX_OUTPUT_BYTES,
@@ -79,6 +90,12 @@ const runAgy: AgyRunner = (binary) =>
       (error, stdout) => (error ? reject(error) : resolve(stdout)),
     );
   });
+
+function accountProcessEnv(account: AntigravityAccount): NodeJS.ProcessEnv {
+  const env: Record<string, string> = {};
+  for (const [key, value] of Object.entries(process.env)) if (value !== undefined) env[key] = value;
+  return antigravityAccountEnv(env, account);
+}
 
 /** Reads the CLI's quota at most once a minute; callers share one run at a time. */
 export function createAgyUsageReader(
@@ -104,7 +121,7 @@ export function createAgyUsageReader(
       };
     }
     try {
-      const entries = parseAgyUsage(await run(binary));
+      const entries = parseAgyUsage(await run(binary, settings.account));
       if (entries.length === 0) {
         return {
           status: "error",
@@ -128,6 +145,9 @@ export function createAgyUsageReader(
   }
 
   return {
+    isFresh(): boolean {
+      return Boolean(cached && cached.expiresAt > now());
+    },
     async get(refresh = false): Promise<AgyUsage> {
       if (!refresh && cached && cached.expiresAt > now()) return cached.value;
       inFlight ??= read()
@@ -139,6 +159,103 @@ export function createAgyUsageReader(
         .finally(() => {
           inFlight = null;
         });
+      return inFlight;
+    },
+  };
+}
+
+/** The account folders, which one runs every bot's turns, and the saved one when it can't. */
+export function readAgyAccounts(
+  env: NodeJS.ProcessEnv = process.env,
+  folders: AntigravityAccount[] = listAntigravityAccounts(env),
+): AgyAccounts {
+  const active = activeAntigravityAccount(env, folders);
+  const activeName = active.kind === "account" ? active.account.name : undefined;
+  return {
+    accounts: folders.map(({ name, signedIn, email }) => ({
+      name,
+      signedIn,
+      active: name === activeName,
+      email: email ?? null,
+    })),
+    requestedAccount: active.kind !== "home" && active.requested ? active.requested : null,
+  };
+}
+
+/**
+ * Every account folder's quota, one account at a time, each cached as `createAgyUsageReader`
+ * caches. A signed-out account is not run, since the CLI would wait for a sign-in. Without account
+ * folders this reads the server user's own sign-in, as before accounts existed.
+ */
+export function createAgyAccountsUsageReader(
+  settings: AgyUsageSettings,
+  options: {
+    run?: AgyRunner;
+    now?: () => number;
+    env?: NodeJS.ProcessEnv;
+    /** Pause after a CLI run before the next account; tests pass 0. */
+    gapMs?: number;
+    sleep?: (ms: number) => Promise<void>;
+  } = {},
+) {
+  const env = options.env ?? process.env;
+  const gapMs = options.gapMs ?? AGY_ACCOUNT_GAP_MS;
+  const sleep =
+    options.sleep ?? ((ms: number) => new Promise((resolve) => setTimeout(resolve, ms)));
+  const own = createAgyUsageReader(settings, options);
+  const readers = new Map<string, ReturnType<typeof createAgyUsageReader>>();
+  const readerFor = (folder: AntigravityAccount) => {
+    let reader = readers.get(folder.home);
+    if (!reader) {
+      reader = createAgyUsageReader({ ...settings, account: folder }, options);
+      readers.set(folder.home, reader);
+    }
+    return reader;
+  };
+  let inFlight: Promise<AgyUsage> | null = null;
+
+  async function readAll(refresh: boolean): Promise<AgyUsage> {
+    const folders = listAntigravityAccounts(env);
+    if (folders.length === 0) return own.get(refresh);
+    const { accounts: listed, requestedAccount } = readAgyAccounts(env, folders);
+    const accounts: AgyAccountUsage[] = [];
+    let ran = false;
+    for (const [index, folder] of folders.entries()) {
+      const account = listed[index]!;
+      if (!folder.signedIn) {
+        accounts.push({
+          ...account,
+          status: "error",
+          entries: [],
+          fetchedAt: null,
+          message: "Not signed in.",
+        });
+        continue;
+      }
+      const reader = readerFor(folder);
+      const willRun = refresh || !reader.isFresh();
+      if (willRun && ran && gapMs > 0) await sleep(gapMs);
+      accounts.push({ ...account, ...(await reader.get(refresh)) });
+      if (willRun) ran = true;
+    }
+    const active = accounts.find((account) => account.active);
+    return {
+      status: active?.status ?? "error",
+      entries: active?.entries ?? [],
+      fetchedAt: active?.fetchedAt ?? null,
+      message: active ? active.message : "No Antigravity account is signed in.",
+      accounts,
+      requestedAccount,
+    };
+  }
+
+  return {
+    async get(refresh = false): Promise<AgyUsage> {
+      // Callers share one walk, including an explicit refresh, so a second click does not start
+      // another sequence while the first is still going.
+      inFlight ??= readAll(refresh).finally(() => {
+        inFlight = null;
+      });
       return inFlight;
     },
   };

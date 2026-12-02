@@ -1,4 +1,10 @@
-import { planLimitsReader, readMemberPlanLimits, resolveBotWorkspacePath } from "@rakazo/adapters";
+import {
+  AntigravityAccountError,
+  planLimitsReader,
+  readMemberPlanLimits,
+  resolveBotWorkspacePath,
+  setActiveAntigravityAccount,
+} from "@rakazo/adapters";
 import type { ExportManifest, UsageRecord } from "@rakazo/contracts";
 import { attachmentMaxBytes, resolveBotAvatarSet } from "@rakazo/contracts";
 import { AttachmentValidationError, ClientError } from "@rakazo/core";
@@ -18,16 +24,16 @@ import {
 import { querySpaceSearch } from "../content/search.js";
 import { listSpaceRuns } from "../threads/runs.js";
 import { loadAllMessages } from "../threads/thread-message-pages.js";
-import { createAgyUsageReader } from "../usage/agy-usage.js";
+import { createAgyAccountsUsageReader, readAgyAccounts } from "../usage/agy-usage.js";
 import type { RouterContext } from "./context.js";
 
 const EXPORT_MESSAGE_PAGE_SIZE = 500;
 
 export function contentRoutes(ctx: RouterContext) {
   const { deps, repos, favicons, groupRepos, authed, refreshExpiredCredential } = ctx;
-  let agyUsageReader: ReturnType<typeof createAgyUsageReader> | undefined;
+  let agyUsageReader: ReturnType<typeof createAgyAccountsUsageReader> | undefined;
   const agyUsage = () =>
-    (agyUsageReader ??= createAgyUsageReader({
+    (agyUsageReader ??= createAgyAccountsUsageReader({
       binaryPath: deps.env.agyBinPath,
       defaultProvider: deps.env.defaultProvider,
     }));
@@ -159,6 +165,24 @@ export function contentRoutes(ctx: RouterContext) {
         // With admins configured only they see the host's allowance; otherwise any signed-in member.
         if ((deps.env.adminEmails ?? []).length > 0) await requireAdmin(deps, context.actor.userId);
         return agyUsage().get(input.refresh);
+      }),
+      agyAccounts: authed.usage.agyAccounts.handler(async ({ context }) => {
+        if ((deps.env.adminEmails ?? []).length > 0) await requireAdmin(deps, context.actor.userId);
+        return readAgyAccounts();
+      }),
+      // Every bot's next turn runs on the account chosen here; turns already running finish where
+      // they started.
+      agySetActive: authed.usage.agySetActive.handler(async ({ context, input }) => {
+        if ((deps.env.adminEmails ?? []).length > 0) await requireAdmin(deps, context.actor.userId);
+        try {
+          setActiveAntigravityAccount(input.name);
+        } catch (error) {
+          if (error instanceof AntigravityAccountError) {
+            throw new ClientError("BAD_REQUEST", error.message);
+          }
+          throw error;
+        }
+        return readAgyAccounts();
       }),
       summary: authed.usage.summary.handler(async ({ context }) => {
         const where = {

@@ -263,10 +263,40 @@ PI_DEFAULT_CREDENTIALS=host
 PI_DEFAULT_MODEL=<a model the CLI offers>
 ```
 
-The CLI runs with a home folder of Rakazo's own in place of `~/.gemini`, linked only to the files
-it keeps its sign-in in, so your Antigravity hooks, MCP servers, skills and other settings stay out
-of the bot's turns. A sign-in the CLI saves there when it refreshes is replaced by the link again
-before the next turn, so signing out or switching accounts with `agy` reaches your bots.
+Without account folders the CLI runs with your own home, so your Antigravity hooks, MCP servers,
+skills and settings in `~/.gemini` apply to the bots' turns too. With account folders (below) each
+account's folder holds only what that account needs.
+
+### More than one Google account
+
+Rakazo can run Antigravity on several Google accounts, one at a time for every bot. Each account is
+a folder under `~/agy-accounts` of the user that runs the API and worker (set
+`ANTIGRAVITY_ACCOUNTS_DIR` to move it). The folder is the CLI's `HOME` for that account, so its
+sign-in, settings and sessions live in `<folder>/.gemini` and never mix with another account's.
+Folder names use lowercase letters, digits and dashes. There is no limit on how many.
+
+To add an account and sign it in, as that user, in a terminal:
+
+```sh
+mkdir -p ~/agy-accounts/work
+HOME=~/agy-accounts/work agy acp --login
+```
+
+Open the link it prints, sign in to the Google account, then paste the code or the address of the
+page you land on. An account counts as signed in once
+`<folder>/.gemini/antigravity-cli/antigravity-oauth-token` exists.
+
+**Settings → Usage** lists every account with its quota. **Use for all bots** makes an account the
+active one: every bot's next turn runs on it, with no restart. Turns already running finish on the
+account they started on, and each chat starts a fresh CLI session on the new account from its
+history. The choice is kept in `~/agy-accounts/.active`. If the active account is signed out, bots
+use the first signed-in account and the card says so.
+
+Once any account folder exists, the CLI no longer uses the sign-in in the user's own `~/.gemini`.
+To move an existing setup, create a folder for that account and sign it in there before the next
+turn; without any account folder Rakazo keeps using `~/.gemini` as before.
+
+The CLI reads its sign-in from `$HOME/.gemini` and ignores `GEMINI_HOME`.
 
 If the model id is not one the CLI offers, the run's error lists the ones it does. Bots on
 Antigravity can use their computer's screen and see the images people send, as on OpenCode. Usage

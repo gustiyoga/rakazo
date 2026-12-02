@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { AgyUsage } from "@rakazo/contracts";
+import type { AgyAccountUsage, AgyUsage } from "@rakazo/contracts";
 import { flush } from "@rakazo/core/test-async";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -18,7 +18,7 @@ vi.mock("@lingui/react/macro", () => ({
   Trans: ({ children }: { children: ReactNode }) => children,
 }));
 
-const agy = vi.hoisted(() => ({ read: vi.fn(), call: vi.fn() }));
+const agy = vi.hoisted(() => ({ read: vi.fn(), call: vi.fn(), setActive: vi.fn() }));
 
 vi.mock("../../lib/query/query", async (importOriginal) => ({
   ...(await importOriginal<typeof QueryModule>()),
@@ -28,6 +28,7 @@ vi.mock("../../lib/query/query", async (importOriginal) => ({
         queryOptions: () => ({ queryKey: ["agy"], queryFn: () => agy.read() }),
         call: agy.call,
       },
+      agySetActive: { call: agy.setActive },
     },
   }),
 }));
@@ -115,5 +116,94 @@ it("shows the reason when agy fails", async () => {
   });
   const { container, root } = await show();
   expect(container.querySelector("[role=alert]")?.textContent).toContain("did not answer");
+  act(() => root.unmount());
+});
+
+const account = (name: string, extra: Partial<AgyAccountUsage> = {}): AgyAccountUsage => ({
+  ...reading,
+  name,
+  signedIn: true,
+  active: false,
+  email: null,
+  ...extra,
+});
+
+it("lists every account, marks the active one, and switches all bots to another", async () => {
+  const before = {
+    ...reading,
+    accounts: [
+      account("main", { active: true }),
+      account("work", { entries: [{ ...reading.entries[0]!, percentRemaining: 12 }] }),
+      account("spare", { signedIn: false, status: "error" as const, entries: [] }),
+    ],
+    requestedAccount: null,
+  };
+  agy.read.mockResolvedValueOnce(before).mockResolvedValue({
+    ...before,
+    accounts: [account("main"), account("work", { active: true }), before.accounts[2]!],
+  });
+  agy.setActive.mockResolvedValue({ accounts: [], requestedAccount: null });
+  const { container, root } = await show();
+  const work = () => container.querySelector("[data-testid=agy-account-work]")!;
+  expect(container.querySelector("[data-testid=agy-account-main]")?.textContent).toContain(
+    "Active",
+  );
+  expect(work().textContent).toContain("12% left");
+  const spare = container.querySelector("[data-testid=agy-account-spare]")!;
+  expect(spare.textContent).toContain("Not signed in");
+  expect(spare.querySelector<HTMLButtonElement>("button")?.disabled).toBe(true);
+
+  await act(async () => {
+    work().querySelector<HTMLButtonElement>("button")?.click();
+  });
+  await settle();
+  expect(agy.setActive).toHaveBeenCalledWith({ name: "work" });
+  expect(work().textContent).toContain("Active");
+  act(() => root.unmount());
+});
+
+it("says when the saved account is signed out, and why a switch failed", async () => {
+  agy.read.mockResolvedValue({
+    ...reading,
+    accounts: [account("main", { active: true }), account("work")],
+    requestedAccount: "spare",
+  });
+  agy.setActive.mockRejectedValue(new Error('The Antigravity account "work" is not signed in.'));
+  const { container, root } = await show();
+  expect(container.textContent).toContain("spare is not signed in");
+  await act(async () => {
+    container
+      .querySelector("[data-testid=agy-account-work]")
+      ?.querySelector<HTMLButtonElement>("button")
+      ?.click();
+  });
+  await settle();
+  expect(container.querySelector("[role=alert]")?.textContent).toContain("is not signed in");
+  act(() => root.unmount());
+});
+
+it("shows each Google address and names the active account in the header", async () => {
+  agy.read.mockResolvedValue({
+    ...reading,
+    accounts: [
+      account("main", { active: true, email: "main@example.com" }),
+      account("work", { email: "work@example.com" }),
+      account("spare", { signedIn: false, status: "error", entries: [] }),
+    ],
+    requestedAccount: null,
+  });
+  const { container, root } = await show();
+  expect(container.querySelector("[data-testid=agy-active-account]")?.textContent).toBe(
+    "Active: main (main@example.com)",
+  );
+  expect(container.querySelector("[data-testid=agy-account-main]")?.textContent).toContain(
+    "main@example.com",
+  );
+  expect(container.querySelector("[data-testid=agy-account-work]")?.textContent).toContain(
+    "work@example.com",
+  );
+  expect(container.querySelector("[data-testid=agy-account-spare]")?.textContent).not.toContain(
+    "@",
+  );
   act(() => root.unmount());
 });

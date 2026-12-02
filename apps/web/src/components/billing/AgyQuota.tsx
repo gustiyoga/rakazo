@@ -1,6 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { AgyUsageEntry } from "@rakazo/contracts";
-import { Button, Progress, SectionHeading } from "@rakazo/ui-web";
+import type { AgyAccountUsage, AgyUsageEntry } from "@rakazo/contracts";
+import { Badge, Button, Progress, SectionHeading } from "@rakazo/ui-web";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
@@ -38,6 +38,84 @@ function QuotaRow({ entry }: { entry: AgyUsageEntry }) {
   );
 }
 
+/** One reading's allowances by model group, or why they could not be read. */
+function QuotaReading({
+  reading,
+}: {
+  reading: { status: string; entries: AgyUsageEntry[]; message: string | null } | undefined;
+}) {
+  const { t } = useLingui();
+  if (reading?.status === "error") {
+    return (
+      <p className="px-4 py-3 text-body text-destructive" role="alert">
+        {reading.message ?? t`The quota could not be read.`}
+      </p>
+    );
+  }
+  return (
+    <div className="divide-y divide-border">
+      {groupEntries(reading?.entries ?? []).map(([group, entries]) => (
+        <div key={group} className="px-4 py-3">
+          <div className="mb-2.5 text-body font-medium text-foreground">{group}</div>
+          <div className="grid grid-cols-2 gap-x-5 gap-y-3">
+            {entries.map((entry) => (
+              <QuotaRow key={entry.limit} entry={entry} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** One Google account folder: its quota, whether bots run on it, and a way to make them. */
+function AccountQuota({
+  account,
+  switching,
+  onActivate,
+}: {
+  account: AgyAccountUsage;
+  switching: boolean;
+  onActivate: (name: string) => void;
+}) {
+  return (
+    <div data-testid={`agy-account-${account.name}`} className="border-t border-border">
+      <div className="flex items-center justify-between gap-3 px-4 pt-3">
+        <div className="min-w-0">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-body font-medium text-foreground">{account.name}</span>
+            {account.active ? (
+              <Badge variant="secondary">
+                <Trans>Active</Trans>
+              </Badge>
+            ) : null}
+          </div>
+          {account.email ? (
+            <div className="truncate text-body-sm text-muted-foreground">{account.email}</div>
+          ) : null}
+        </div>
+        {account.active ? null : (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={!account.signedIn || switching}
+            onClick={() => onActivate(account.name)}
+          >
+            <Trans>Use for all bots</Trans>
+          </Button>
+        )}
+      </div>
+      {account.signedIn ? (
+        <QuotaReading reading={account} />
+      ) : (
+        <p className="px-4 py-3 text-body text-muted-foreground">
+          <Trans>Not signed in. Sign this account in on the server to use it.</Trans>
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** What the Antigravity CLI on this server has left; absent on deployments that don't run it. */
 export function AgyQuota() {
   const { t, i18n } = useLingui();
@@ -47,6 +125,8 @@ export function AgyQuota() {
   const { data, isPending, isError } = useQuery({ ...options, staleTime: 60_000 });
   const [refreshing, setRefreshing] = useState(false);
   const [refreshFailed, setRefreshFailed] = useState(false);
+  const [switching, setSwitching] = useState(false);
+  const [switchFailed, setSwitchFailed] = useState<string | null>(null);
 
   if (data?.status === "disabled") return null;
   // A member who may not see it (403) gets no card rather than an error.
@@ -64,6 +144,29 @@ export function AgyQuota() {
     }
   };
 
+  const activate = async (name: string) => {
+    setSwitching(true);
+    setSwitchFailed(null);
+    try {
+      await queries.usage.agySetActive.call({ name });
+    } catch (error) {
+      setSwitchFailed(
+        error instanceof Error && error.message
+          ? error.message
+          : t`The account could not be switched.`,
+      );
+      setSwitching(false);
+      return;
+    }
+    // The switch is saved; the card catches up from the next reading, cached or not.
+    await queryClient.invalidateQueries({ queryKey: options.queryKey });
+    setSwitching(false);
+  };
+
+  const requested = data?.requestedAccount;
+  const activeAccount = data?.accounts?.find((account) => account.active);
+  const activeName = activeAccount?.name;
+  const activeEmail = activeAccount?.email;
   const fetchedAt = data?.fetchedAt
     ? new Intl.DateTimeFormat(i18n.locale, { timeStyle: "short" }).format(new Date(data.fetchedAt))
     : null;
@@ -93,24 +196,35 @@ export function AgyQuota() {
         <p className="px-4 py-3 text-body text-muted-foreground" role="status">
           <Trans>Reading the quota…</Trans>
         </p>
-      ) : data?.status === "error" ? (
-        <p className="px-4 py-3 text-body text-destructive" role="alert">
-          {data.message ?? t`The quota could not be read.`}
-        </p>
-      ) : (
-        <div className="divide-y divide-border">
-          {groupEntries(data?.entries ?? []).map(([group, entries]) => (
-            <div key={group} className="px-4 py-3">
-              <div className="mb-2.5 text-body font-medium text-foreground">{group}</div>
-              <div className="grid grid-cols-2 gap-x-5 gap-y-3">
-                {entries.map((entry) => (
-                  <QuotaRow key={entry.limit} entry={entry} />
-                ))}
-              </div>
-            </div>
+      ) : data?.accounts?.length ? (
+        <div className="mt-3">
+          {activeAccount ? (
+            <p data-testid="agy-active-account" className="px-4 pb-3 text-body-sm text-foreground">
+              {activeEmail ? t`Active: ${activeName} (${activeEmail})` : t`Active: ${activeName}`}
+            </p>
+          ) : null}
+          {requested ? (
+            <p className="px-4 pb-3 text-body-sm text-muted-foreground" role="status">
+              {t`${requested} is not signed in, so bots use the first signed-in account.`}
+            </p>
+          ) : null}
+          {data.accounts.map((account) => (
+            <AccountQuota
+              key={account.name}
+              account={account}
+              switching={switching}
+              onActivate={(name) => void activate(name)}
+            />
           ))}
         </div>
+      ) : (
+        <QuotaReading reading={data} />
       )}
+      {switchFailed ? (
+        <p className="px-4 pb-3 text-body-sm text-destructive" role="alert">
+          {switchFailed}
+        </p>
+      ) : null}
       {refreshFailed ? (
         <p className="px-4 pb-3 text-body-sm text-destructive" role="alert">
           <Trans>Refreshing failed. Showing the last reading.</Trans>

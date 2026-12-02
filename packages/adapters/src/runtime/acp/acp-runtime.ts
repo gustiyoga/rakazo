@@ -185,7 +185,8 @@ async function runAcpTurn(
   const oneShot =
     request.tools.length === 0 ||
     (request.usageOperationKind !== "answer" && request.usageOperationKind !== "subagent");
-  const key = sessionKey(descriptor.id, request.botId, request.threadId);
+  const scope = descriptor.sessionScope?.();
+  const key = sessionKey(descriptor.id, request.botId, request.threadId, scope);
   const cwd = join(
     agentFolder(),
     createHash("sha256").update(`${descriptor.id}\0${request.botId}`).digest("hex").slice(0, 24),
@@ -377,6 +378,7 @@ async function runAcpTurn(
       instructions: request.instructions || fallbackSystemPrompt(false),
       toolServer: ACP_TOOL_SERVER,
       env: cliEnv(process.env),
+      ...(scope ? { scope } : {}),
     });
     signal.throwIfAborted();
     const agent = startAcpAgent(

@@ -28,7 +28,14 @@ export interface AcpAgentDescriptor {
     instructions: string;
     toolServer: string;
     env: Record<string, string>;
+    /** What `sessionScope` returned as the turn started, so the turn runs where it is keyed. */
+    scope?: string;
   }): Promise<{ args: string[]; env: Record<string, string> }>;
+  /**
+   * Where the CLI keeps its sessions apart, such as the account it runs on, so a chat's session is
+   * only continued there. Undefined when it has one place.
+   */
+  sessionScope?(): string | undefined;
   /**
    * The `_meta` every session request carries, for a CLI that takes its settings (its own tools
    * off, Rakazo's instructions as its system prompt) per session instead of at launch.

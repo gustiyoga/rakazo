@@ -1,8 +1,15 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { createAgyUsageReader, findAgyBinary, parseAgyUsage } from "./agy-usage.js";
+import {
+  AGY_ACCOUNT_GAP_MS,
+  createAgyAccountsUsageReader,
+  createAgyUsageReader,
+  findAgyBinary,
+  parseAgyUsage,
+  readAgyAccounts,
+} from "./agy-usage.js";
 
 const SAMPLE = [
   "Gemini Models\tWeekly Limit Remaining\t97%\t2026-12-08T15:40:33Z",
@@ -101,5 +108,141 @@ describe("findAgyBinary", () => {
     writeFileSync(join(dir, "agy"), "#!/bin/sh\n", { mode: 0o755 });
     expect(findAgyBinary(undefined, dir, dir)).toBe(join(dir, "agy"));
     expect(findAgyBinary(undefined, "/nonexistent", "/nonexistent")).toBeNull();
+  });
+});
+
+describe("createAgyAccountsUsageReader", () => {
+  const binaryPath = process.execPath;
+
+  function accountsRoot(accounts: Record<string, boolean>) {
+    const root = mkdtempSync(join(tmpdir(), "agy-accounts-"));
+    for (const [name, signedIn] of Object.entries(accounts)) {
+      const cli = join(root, name, ".gemini", "antigravity-cli");
+      mkdirSync(cli, { recursive: true });
+      if (signedIn) writeFileSync(join(cli, "antigravity-oauth-token"), "x");
+    }
+    return root;
+  }
+
+  it("reads the server user's own sign-in while there are no account folders", async () => {
+    const run = vi.fn().mockResolvedValue(SAMPLE);
+    const reader = createAgyAccountsUsageReader(
+      { binaryPath, defaultProvider: "antigravity-cli" },
+      { run, env: { ANTIGRAVITY_ACCOUNTS_DIR: "/nonexistent/agy" }, gapMs: 0 },
+    );
+    const usage = await reader.get();
+    expect(usage.status).toBe("ok");
+    expect(usage.accounts).toBeUndefined();
+    expect(run).toHaveBeenCalledWith(binaryPath, undefined);
+  });
+
+  it("reads every signed-in account with its folder as HOME, and none that is signed out", async () => {
+    const root = accountsRoot({ main: true, spare: false, work: true });
+    const env = { ANTIGRAVITY_ACCOUNTS_DIR: root };
+    writeFileSync(join(root, ".active"), "work\n");
+    const run = vi.fn(async (_binary: string, account?: { name: string }) =>
+      account?.name === "work" ? SAMPLE.replace("97%", "40%") : SAMPLE,
+    );
+    const reader = createAgyAccountsUsageReader(
+      { binaryPath, defaultProvider: "antigravity-cli" },
+      { run, env, gapMs: 0 },
+    );
+    const usage = await reader.get();
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(run.mock.calls.map(([, account]) => account?.name)).toEqual(["main", "work"]);
+    expect(
+      usage.accounts?.map(({ name, signedIn, active, status, email }) => ({
+        name,
+        signedIn,
+        active,
+        status,
+        email,
+      })),
+    ).toEqual([
+      { name: "main", signedIn: true, active: false, status: "ok", email: null },
+      { name: "spare", signedIn: false, active: false, status: "error", email: null },
+      { name: "work", signedIn: true, active: true, status: "ok", email: null },
+    ]);
+    // The top-level reading is the active account's.
+    expect(usage.entries[0]?.percentRemaining).toBe(40);
+    expect(usage.requestedAccount).toBeNull();
+    // Each account keeps its own one-minute cache.
+    await reader.get();
+    expect(run).toHaveBeenCalledTimes(2);
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it("names the saved account when it is signed out and another runs the bots", () => {
+    const root = accountsRoot({ main: true, work: false });
+    writeFileSync(join(root, ".active"), "work\n");
+    expect(readAgyAccounts({ ANTIGRAVITY_ACCOUNTS_DIR: root })).toEqual({
+      accounts: [
+        { name: "main", signedIn: true, active: true, email: null },
+        { name: "work", signedIn: false, active: false, email: null },
+      ],
+      requestedAccount: "work",
+    });
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it("includes each account's Google address when the sign-in records one", () => {
+    const root = accountsRoot({ main: true, work: true });
+    writeFileSync(
+      join(root, "main", ".gemini", "antigravity-cli", "antigravity-oauth-token"),
+      JSON.stringify({ token: "secret", id_token_email: "main@example.com" }),
+    );
+    writeFileSync(
+      join(root, "work", ".gemini", "antigravity-cli", "antigravity-oauth-token"),
+      JSON.stringify({ token: "secret", id_token_email: "work@example.com" }),
+    );
+    expect(readAgyAccounts({ ANTIGRAVITY_ACCOUNTS_DIR: root }).accounts).toEqual([
+      { name: "main", signedIn: true, active: true, email: "main@example.com" },
+      { name: "work", signedIn: true, active: false, email: "work@example.com" },
+    ]);
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it("reads signed-in accounts one at a time, with a pause between CLI runs", async () => {
+    const root = accountsRoot({ main: true, spare: false, work: true });
+    let concurrent = 0;
+    let maxConcurrent = 0;
+    const run = vi.fn(async () => {
+      concurrent += 1;
+      maxConcurrent = Math.max(maxConcurrent, concurrent);
+      await Promise.resolve();
+      concurrent -= 1;
+      return SAMPLE;
+    });
+    const sleep = vi.fn(async () => undefined);
+    const reader = createAgyAccountsUsageReader(
+      { binaryPath, defaultProvider: "antigravity-cli" },
+      { run, env: { ANTIGRAVITY_ACCOUNTS_DIR: root }, sleep },
+    );
+    await reader.get();
+    expect(maxConcurrent).toBe(1);
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(sleep).toHaveBeenCalledTimes(1);
+    expect(sleep).toHaveBeenCalledWith(AGY_ACCOUNT_GAP_MS);
+    // A later look uses the one-minute cache and does not wait or run again.
+    await reader.get();
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(sleep).toHaveBeenCalledTimes(1);
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it("an explicit refresh still walks accounts one at a time, and shares one walk", async () => {
+    const root = accountsRoot({ main: true, work: true });
+    const sleep = vi.fn(async () => undefined);
+    const run = vi.fn().mockResolvedValue(SAMPLE);
+    const reader = createAgyAccountsUsageReader(
+      { binaryPath, defaultProvider: "antigravity-cli" },
+      { run, env: { ANTIGRAVITY_ACCOUNTS_DIR: root }, sleep },
+    );
+    await reader.get();
+    expect(run).toHaveBeenCalledTimes(2);
+    await Promise.all([reader.get(true), reader.get(true)]);
+    expect(run).toHaveBeenCalledTimes(4);
+    expect(sleep).toHaveBeenCalledTimes(2);
+    rmSync(root, { recursive: true, force: true });
   });
 });
