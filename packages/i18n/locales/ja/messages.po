@@ -13,7 +13,6 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: apps/web/src/pages/shell/app-rail.tsx
 #: apps/web/src/pages/shell/sidebar/sidebar-roster.tsx
 msgid " (unread)"
 msgstr "（未読）"
@@ -278,10 +277,6 @@ msgstr "{bot}です。こんにちは、{name}さん。"
 msgid "{botCount, plural, one {Delete {name} and its # bot?} other {Delete {name} and its # bots?}}"
 msgstr "{botCount, plural, other {{name} と # 個のボットを削除しますか？}}"
 
-#: apps/web/src/pages/shell/computers/use-computer-controls.tsx
-msgid "{busyBotName} is using it"
-msgstr ""
-
 #: apps/mobile/app/(settings)/account.tsx
 msgid "{calls} calls, {tokens} tokens"
 msgstr "{calls}回の呼び出し、{tokens}トークン"
@@ -411,10 +406,6 @@ msgstr "{days}日間無料、その後は月額 {price}。いつでも解約で�
 msgid "{days} days free, then {price} / year. Cancel anytime."
 msgstr "{days}日間無料、その後は年額 {price}。いつでも解約できます。"
 
-#: apps/web/src/pages/auth/AdminPage.tsx
-msgid "{daysBehind, plural, one {This server is # day behind {latestRelease}.} other {This server is # days behind {latestRelease}.}}"
-msgstr ""
-
 #: apps/mobile/components/thread/message-bubble.tsx
 msgid "{from} messaged {to}"
 msgstr "{from}が{to}にメッセージを送信しました"
@@ -471,10 +462,6 @@ msgstr "{label}、空"
 #: apps/mobile/app/(settings)/account.tsx
 msgid "{left} of {limit} left"
 msgstr "残り{left}（{limit}中）"
-
-#: apps/web/src/components/billing/AgyQuota.tsx
-msgid "{left}% left"
-msgstr ""
 
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 msgid "{moreSteps, plural, one {and # more} other {and # more}}"
@@ -577,10 +564,6 @@ msgstr "{name}、オフ"
 #: apps/mobile/lib/routines/routine.ts
 msgid "{name}, On"
 msgstr "{name}、オン"
-
-#: apps/mobile/components/inbox/organization-menu.tsx
-msgid "{name}, unread chats in another organization"
-msgstr ""
 
 #: packages/i18n/src/computer-usage.ts
 msgid "{name}’s computer"
@@ -737,10 +720,6 @@ msgstr "{provider}の応答に時間がかかりすぎました。もう一度�
 #: apps/web/src/components/teach/TeachRecordingChrome.tsx
 msgid "{remaining} left"
 msgstr "残り{remaining}"
-
-#: apps/web/src/components/billing/AgyQuota.tsx
-msgid "{requested} is not signed in, so bots use the first signed-in account."
-msgstr ""
 
 #: apps/mobile/app/(settings)/account.tsx
 msgid "{runs} runs, {tokens} tokens"
@@ -1115,20 +1094,11 @@ msgid "Actions for {name}"
 msgstr "{name}の操作"
 
 #: apps/mobile/app/routine.tsx
-#: apps/web/src/components/billing/AgyQuota.tsx
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 #: apps/web/src/pages/settings/BillingSettingsPanel.tsx
 #: packages/i18n/src/routine-approval.ts
 msgid "Active"
 msgstr "有効"
-
-#: apps/web/src/components/billing/AgyQuota.tsx
-msgid "Active: {activeName}"
-msgstr ""
-
-#: apps/web/src/components/billing/AgyQuota.tsx
-msgid "Active: {activeName} ({activeEmail})"
-msgstr ""
 
 #: apps/mobile/components/routines/routine-list.ios.tsx
 #: apps/mobile/components/routines/routine-list.tsx
@@ -1187,7 +1157,6 @@ msgstr "監視するファイルまたはフォルダーを追加"
 msgid "Add a model in Settings to use this."
 msgstr "これを使用するには、設定でモデルを追加してください。"
 
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Add a note"
 msgstr "メモを追加"
@@ -1387,10 +1356,8 @@ msgstr "追加済み: {name}"
 msgid "Adding…"
 msgstr "追加中…"
 
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Address"
@@ -1728,15 +1695,6 @@ msgstr "Anthropic API"
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 msgid "Anthropic Messages"
 msgstr "Anthropic Messages"
-
-#: apps/web/src/components/billing/AgyQuota.tsx
-#: apps/web/src/components/billing/AgyQuotaHint.tsx
-msgid "Antigravity quota"
-msgstr ""
-
-#: apps/web/src/components/billing/AgyQuotaHint.tsx
-msgid "Antigravity quota for {name}"
-msgstr ""
 
 #: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
 msgid "Any"
@@ -2090,7 +2048,6 @@ msgstr "Avatar Studio"
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
-#: apps/web/src/components/pages/PageReviewHost.tsx
 #: apps/web/src/components/settings/SettingsPageHeader.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
 #: apps/web/src/pages/auth/AdminDefaultsPage.tsx
@@ -2527,7 +2484,6 @@ msgstr "画像を読み取れません"
 #: apps/mobile/app/routines.tsx
 #: apps/mobile/app/server.tsx
 #: apps/mobile/app/space-members.tsx
-#: apps/mobile/components/bots/login-bot-group.tsx
 #: apps/mobile/components/bots/profile-edit-dialog.tsx
 #: apps/mobile/components/cards/AskActions.tsx
 #: apps/mobile/components/computers/computer-home-versions.tsx
@@ -2546,8 +2502,6 @@ msgstr "画像を読み取れません"
 #: apps/mobile/components/ui/name-dialog-compose.tsx
 #: apps/mobile/components/ui/name-dialog.tsx
 #: apps/mobile/components/vault/confirm-identity.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/mobile/components/vault/credential-provider-vault.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/lib/bots/bot-lifecycle.ts
 #: apps/mobile/lib/cards/ask-action-label.ts
@@ -2562,8 +2516,6 @@ msgstr "画像を読み取れません"
 #: apps/web/src/components/billing/ModelCredits.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
 #: apps/web/src/components/ConfirmDialog.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/components/messages/markdown-link-prompt.tsx
@@ -2809,21 +2761,8 @@ msgstr "接続を確認して、もう一度お試しください。"
 
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
-#: apps/web/src/pages/auth/Redeem.tsx
 msgid "Check your email"
 msgstr "メールを確認してください"
-
-#: apps/web/src/components/billing/AgyQuotaHint.tsx
-msgid "Checked {checked}"
-msgstr ""
-
-#: apps/web/src/components/billing/AgyQuotaHint.tsx
-msgid "Checked {relative}"
-msgstr ""
-
-#: apps/web/src/components/billing/AgyQuotaHint.tsx
-msgid "Checked just now"
-msgstr ""
 
 #: apps/web/src/components/computers/ComputersUnavailableHint.tsx
 msgid "Checking computer setup…"
@@ -2950,10 +2889,6 @@ msgstr "取得"
 #: apps/mobile/components/bots/bot-email.tsx
 msgid "Claim {address}"
 msgstr "{address} を取得"
-
-#: apps/web/src/components/billing/AgyQuotaHint.tsx
-msgid "Claude and GPT weekly and five-hour remaining"
-msgstr ""
 
 #: packages/adapters/src/models/model-provider-registry.ts
 msgid "Claude subscription"
@@ -3119,7 +3054,7 @@ msgstr "クラウドコンピューター"
 msgid "Code"
 msgstr "コード"
 
-#: apps/web/src/components/account/EmailCodeInput.tsx
+#: apps/web/src/pages/auth/Auth.tsx
 msgctxt "email sign-in"
 msgid "Code"
 msgstr "コード"
@@ -3315,10 +3250,7 @@ msgstr "削除の確認"
 #: apps/mobile/components/integrations/integration-catalog-search.tsx
 #: apps/mobile/components/integrations/integration-detail.tsx
 #: apps/mobile/components/models/model-picker-list.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/mobile/components/vault/credential-provider-vault.tsx
 #: apps/mobile/lib/cards/app-connect.ts
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/integrations/IntegrationSetup.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
@@ -3598,7 +3530,6 @@ msgstr "コンテキストの保存と参照のために、会話、名前、メ
 #: apps/mobile/components/bots/bot-email.tsx
 #: apps/mobile/components/messages/code-copy-button.tsx
 #: apps/web/src/components/BotEmailAddressField.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/messages/ArtifactFileCard.tsx
 #: apps/web/src/components/messages/markdown-copy.tsx
 #: apps/web/src/components/pages/PagePeople.tsx
@@ -3623,9 +3554,7 @@ msgstr "コピーしました。もう一度開く"
 #: apps/mobile/components/cards/run-error-sheet.tsx
 #: apps/mobile/components/thread/message-row.tsx
 #: apps/mobile/components/thread/selection-bar.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/pages/shell/chat/message-hover-actions.tsx
 msgid "Copy"
@@ -3901,7 +3830,6 @@ msgstr "接続できませんでした。MCPクライアントからやり直し
 #: apps/web/src/lib/auth/account-security.ts
 #: apps/web/src/lib/auth/sso-flow.ts
 #: apps/web/src/pages/auth/Auth.tsx
-#: apps/web/src/pages/auth/Redeem.tsx
 #: apps/web/src/pages/shell/computers/use-computer-controls.tsx
 #: packages/i18n/src/user-error.ts
 msgid "Could not continue"
@@ -4204,7 +4132,6 @@ msgstr "コンピューター時間を読み込めませんでした"
 msgid "Could not load computer settings"
 msgstr "コンピューターの設定を読み込めませんでした"
 
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/vault/VaultSettings.tsx
 msgid "Could not load credentials."
 msgstr "認証情報を読み込めませんでした。"
@@ -4550,7 +4477,6 @@ msgid "Could not remove the credential"
 msgstr "認証情報を削除できませんでした"
 
 #: apps/mobile/app/(settings)/vault.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 msgid "Could not remove the item"
 msgstr "項目を削除できませんでした"
 
@@ -4623,7 +4549,6 @@ msgstr "ルーティンを実行できませんでした"
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/app/(settings)/memory-note.tsx
 #: apps/mobile/app/(settings)/team-conversation.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
@@ -4728,7 +4653,6 @@ msgstr "その音声認識モデルを保存できませんでした"
 msgid "Could not save that voice"
 msgstr "そのボイスを保存できませんでした"
 
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/vault/VaultSettings.tsx
 msgid "Could not save the credential"
 msgstr "認証情報を保存できませんでした"
@@ -5154,12 +5078,6 @@ msgstr "作成中…"
 #: apps/web/src/pages/plugins/source-form.tsx
 msgid "Credential"
 msgstr "認証情報"
-
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/mobile/components/vault/credential-provider-vault.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-msgid "Credential providers"
-msgstr ""
 
 #: apps/web/src/pages/plugins/source-form.tsx
 msgid "Credentials are encrypted and never sent to the model."
@@ -5695,10 +5613,8 @@ msgstr "破棄済み"
 #: apps/mobile/app/(settings)/wallet.tsx
 #: apps/mobile/app/meeting-calendar.tsx
 #: apps/mobile/components/models/model-providers.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/lib/models/model-disconnect.ts
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/settings/McpClientsSettings.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
@@ -5724,9 +5640,7 @@ msgid "Disconnect {name}"
 msgstr "{name}を切断"
 
 #: apps/mobile/app/(settings)/wallet.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/lib/models/model-disconnect.ts
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/pages/settings/PaymentWalletSettingsPanel.tsx
 msgid "Disconnect {name}?"
 msgstr "{name}を切断しますか？"
@@ -5837,11 +5751,9 @@ msgstr "アカウントをお持ちでないですか？"
 #: apps/mobile/components/messages/select-text-sheet.tsx
 #: apps/mobile/components/thread/ask-block.tsx
 #: apps/mobile/components/thread/routine-event-row.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
 #: apps/mobile/lib/board/board.ts
 #: apps/web/src/components/computers/ComputerCard.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/messages/ToolActivityDisclosure.tsx
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 #: apps/web/src/components/teach/SkillDraftCard.tsx
@@ -5853,11 +5765,6 @@ msgstr "アカウントをお持ちでないですか？"
 #: packages/i18n/src/activity.ts
 msgid "Done"
 msgstr "完了"
-
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-msgid "Done clears what you copied from the clipboard."
-msgstr ""
 
 #: apps/mobile/components/computers/computer-keyboard-bar.tsx
 msgid "Down"
@@ -5926,7 +5833,6 @@ msgstr "以前の改訂版"
 #: apps/mobile/components/cards/AskActions.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
@@ -6084,10 +5990,6 @@ msgstr "HTTPSのURLを入力してください"
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Enter each site as an HTTPS address a login can be saved for."
 msgstr "各サイトは、ログインを保存できるHTTPSアドレスで入力してください。"
-
-#: apps/web/src/pages/auth/Redeem.tsx
-msgid "Enter the code sent to {email}"
-msgstr ""
 
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Enter this code at {host}"
@@ -6530,10 +6432,6 @@ msgstr "ゲートウェイトークン"
 msgid "Gateway URL"
 msgstr "ゲートウェイURL"
 
-#: apps/web/src/components/billing/AgyQuotaHint.tsx
-msgid "Gemini weekly and five-hour remaining"
-msgstr ""
-
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
@@ -6752,11 +6650,6 @@ msgstr "こんにちは、私の声はこんな感じです。"
 msgid "Hidden"
 msgstr "非表示"
 
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
-msgid "Hidden from the bot"
-msgstr ""
-
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 msgid "Hide"
 msgstr "非表示"
@@ -6860,10 +6753,6 @@ msgstr "他のボットからの見え方"
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 msgid "How to know it worked"
 msgstr "成功の確認方法"
-
-#: apps/web/src/pages/auth/AdminPage.tsx
-msgid "How to upgrade"
-msgstr ""
 
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
@@ -7204,11 +7093,6 @@ msgstr "開けませんでした。サイドバーからもう一度お試しく
 msgid "It may have been deleted, or it belongs to someone else."
 msgstr "削除されたか、別のユーザーのページの可能性があります。"
 
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
-msgid "Item"
-msgstr ""
-
 #: apps/web/src/components/vault/VaultSettings.tsx
 msgid "Items"
 msgstr "項目"
@@ -7233,11 +7117,6 @@ msgstr "指示がボットに設定できる長さを超えています。"
 #: apps/mobile/app/pages.tsx
 msgid "Its link stops working. This cannot be undone."
 msgstr "リンクは使えなくなります。この操作は元に戻せません。"
-
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-msgid "Its logins stop filling. Also run your provider's unpair command."
-msgstr ""
 
 #: apps/web/src/components/pages/PagesList.tsx
 msgid "Its shared link stops working and its cards in chat show it as deleted. This can't be undone."
@@ -7389,11 +7268,6 @@ msgstr "前回の確認 {checkedAt}: 変更あり"
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Last check {checkedAt}: no changes"
 msgstr "前回の確認 {checkedAt}: 変更なし"
-
-#: apps/mobile/lib/vault/credential-providers.ts
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-msgid "Last synced {synced}"
-msgstr ""
 
 #: apps/web/src/components/account/SocialSignInButtons.tsx
 msgid "Last used"
@@ -7613,7 +7487,6 @@ msgstr "音声プロバイダーを読み込み中…"
 #: apps/mobile/components/integrations/integration-plugins.tsx
 #: apps/mobile/components/thread/thread-list-controls.tsx
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
 #: apps/web/src/components/PageLoading.tsx
@@ -7647,22 +7520,10 @@ msgstr "ローカルコンピューターへのアクセスには最新のデス
 msgid "Log out"
 msgstr "ログアウト"
 
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/lib/vault/vault.ts
 #: apps/web/src/components/vault/kinds.tsx
 msgid "Login"
 msgstr "ログイン"
-
-#: apps/mobile/components/bots/login-bot-group.tsx
-#: apps/web/src/components/credential-providers/LoginBotSettings.tsx
-msgid "Login bot"
-msgstr ""
-
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/mobile/components/vault/credential-provider-vault.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
-msgid "Login from {label}"
-msgstr ""
 
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/web/src/components/vault/kinds.tsx
@@ -7720,11 +7581,6 @@ msgstr "管理者にする"
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
 msgid "Make member"
 msgstr "メンバーにする"
-
-#: apps/mobile/components/bots/login-bot-group.tsx
-#: apps/web/src/components/credential-providers/LoginBotSettings.tsx
-msgid "Make this a login bot"
-msgstr ""
 
 #: apps/web/src/pages/settings/BillingSettingsPanel.tsx
 msgid "Manage"
@@ -8200,8 +8056,6 @@ msgstr "毎月1日"
 #: apps/mobile/app/artifact.tsx
 #: apps/mobile/components/integrations/integration-plugins.tsx
 #: apps/mobile/components/thread/message-row.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/spaces/SpaceMembersSettings.tsx
 #: apps/web/src/pages/plugins/plugin-browse.tsx
 #: apps/web/src/pages/plugins/PluginsOverlay.tsx
@@ -8274,10 +8128,7 @@ msgstr "ミュート中"
 #: apps/mobile/app/sign-in.tsx
 #: apps/mobile/components/ui/name-dialog-compose.tsx
 #: apps/mobile/components/ui/name-dialog.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/spaces/CreateOrganizationDialog.tsx
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
@@ -8363,11 +8214,6 @@ msgstr "要対応"
 #: packages/i18n/src/activity.ts
 msgid "Needs input"
 msgstr "入力が必要"
-
-#: apps/mobile/components/bots/login-bot-group.tsx
-#: apps/web/src/components/credential-providers/LoginBotSettings.tsx
-msgid "Needs its own Private computer in a Space you don't share, and no run in progress."
-msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
@@ -8463,7 +8309,6 @@ msgstr "新しい指示"
 msgid "New item"
 msgstr "新しい項目"
 
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/vault/VaultSettings.tsx
 msgid "New login"
 msgstr "新しいログイン"
@@ -8631,11 +8476,6 @@ msgstr "コメントはまだありません。"
 #: packages/i18n/src/computer-usage.ts
 msgid "No computer hours used yet"
 msgstr "まだコンピューター時間を使用していません"
-
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
-msgid "No items yet."
-msgstr ""
 
 #: apps/mobile/components/cards/OutgoingDraftCard.tsx
 #: apps/mobile/components/thread/message-bubble.tsx
@@ -8840,19 +8680,9 @@ msgstr "追加されませんでした: {0}"
 msgid "Not added: {list}"
 msgstr "追加されなかったもの: {list}"
 
-#: apps/mobile/lib/vault/credential-providers.ts
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-msgid "Not available here"
-msgstr ""
-
 #: apps/web/src/components/integrations/McpServerHealthLine.tsx
 msgid "Not checked yet"
 msgstr "未確認"
-
-#: apps/mobile/lib/vault/credential-providers.ts
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-msgid "Not connected"
-msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
@@ -8925,10 +8755,6 @@ msgstr "未送信。タップしてオプションを表示"
 msgid "Not sent. Tap to retry"
 msgstr "未送信。タップして再試行"
 
-#: apps/web/src/components/billing/AgyQuota.tsx
-msgid "Not signed in. Sign this account in on the server to use it."
-msgstr ""
-
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 #: apps/web/src/pages/shell/bots/import-status.ts
 msgid "Not supported in Rakazo"
@@ -8946,10 +8772,6 @@ msgstr "動作していません"
 #: apps/web/src/components/integrations/McpServerHealthLine.tsx
 msgid "Not working"
 msgstr "動作していません"
-
-#: apps/web/src/components/billing/AgyQuotaHint.tsx
-msgid "Not yet read."
-msgstr ""
 
 #: apps/mobile/app/(settings)/memory.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx
@@ -9042,11 +8864,6 @@ msgstr "スケジュール"
 #: packages/i18n/src/cron.ts
 msgid "on day {day} at {time}"
 msgstr "{day}日 {time}"
-
-#: apps/mobile/components/bots/login-bot-group.tsx
-#: apps/web/src/components/credential-providers/LoginBotSettings.tsx
-msgid "On since {since}"
-msgstr ""
 
 #: packages/i18n/src/cron.ts
 msgid "on the 1st at {time}"
@@ -9475,11 +9292,6 @@ msgstr "このグループが作成したページがここに表示されます
 msgid "Pages this group builds for you appear here. Ask for a dashboard, tracker or plan to make one."
 msgstr "このグループが作成したページがここに表示されます。ダッシュボード、トラッカー、計画などを頼むと作成されます。"
 
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-msgid "Pair"
-msgstr ""
-
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/web/src/components/account/PasskeySettings.tsx
 msgid "Passkey"
@@ -9557,11 +9369,6 @@ msgstr "表示されたコードを貼り付け"
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Paste the reply"
 msgstr "返信を貼り付け"
-
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-msgid "Paste this into your provider's pairing command. It won't be shown again."
-msgstr ""
 
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
@@ -10011,10 +9818,6 @@ msgstr "リマインダーを読み取りますか？"
 msgid "Read replies aloud"
 msgstr "返信を読み上げる"
 
-#: apps/web/src/components/billing/AgyQuota.tsx
-msgid "Reading the quota…"
-msgstr ""
-
 #: apps/mobile/components/integrations/tool-permissions.tsx
 #: apps/web/src/pages/plugins/tool-permissions.tsx
 msgid "Reads"
@@ -10211,32 +10014,13 @@ msgstr "リダイレクトURI"
 msgid "Refresh"
 msgstr "更新"
 
-#: apps/web/src/components/billing/AgyQuota.tsx
-#: apps/web/src/components/billing/AgyQuotaHint.tsx
-msgid "Refresh {name} quota"
-msgstr ""
-
-#: apps/web/src/components/billing/AgyQuota.tsx
-msgid "Refresh Antigravity quota"
-msgstr ""
-
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Refresh credits"
 msgstr "クレジットを更新"
 
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
-msgid "Refresh items"
-msgstr ""
-
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 msgid "Refresh view"
 msgstr "表示を更新"
-
-#: apps/web/src/components/billing/AgyQuota.tsx
-msgid "Refreshing failed. Showing the last reading."
-msgstr ""
 
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 msgid "Refreshing…"
@@ -10296,11 +10080,9 @@ msgstr "リモートMCPサーバー"
 #: apps/mobile/app/space-members.tsx
 #: apps/mobile/components/integrations/integration-detail.tsx
 #: apps/mobile/components/models/model-role-settings.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/login-fields-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/components/settings/TrustedLinkSitesSettings.tsx
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
@@ -10367,7 +10149,6 @@ msgstr "{name}を削除"
 #: apps/mobile/app/(settings)/tool-source.tsx
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/app/space-members.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 msgid "Remove {name}?"
 msgstr "{name}を削除しますか？"
 
@@ -10375,7 +10156,6 @@ msgstr "{name}を削除しますか？"
 msgid "Remove {removingName}?"
 msgstr "{removingName}を削除しますか？"
 
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 msgid "Remove {secretName}? Bots will no longer be able to use it."
 msgstr "{secretName}を削除しますか？ボットはこれを使用できなくなります。"
@@ -10666,11 +10446,6 @@ msgstr "{0}にリセット"
 msgid "Resets {date}."
 msgstr "{date}にリセットされます。"
 
-#: apps/web/src/components/billing/AgyQuota.tsx
-#: apps/web/src/components/billing/AgyQuotaHint.tsx
-msgid "Resets {reset}"
-msgstr ""
-
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Resets in {reset}"
@@ -10777,7 +10552,6 @@ msgstr "通知を再開"
 #: apps/mobile/components/models/model-role-settings.tsx
 #: apps/mobile/components/settings/approval-settings-rows.tsx
 #: apps/mobile/components/ui/load-failure.tsx
-#: apps/mobile/components/vault/credential-provider-vault.tsx
 #: apps/web/src/components/account/AccountAccess.tsx
 #: apps/web/src/components/account/PasskeySettings.tsx
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
@@ -11045,14 +10819,12 @@ msgstr "土曜日"
 #: apps/mobile/components/thread/ask-block.tsx
 #: apps/mobile/components/ui/name-dialog-compose.tsx
 #: apps/mobile/components/ui/name-dialog.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/lib/dialogs/text-prompt.ts
 #: apps/mobile/lib/inbox/use-inbox-chat-actions.ts
 #: apps/web/src/components/account/PasskeySettings.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/messages/SecretAskCard.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
@@ -11173,7 +10945,6 @@ msgstr "保存中..."
 #: apps/mobile/app/(settings)/model-settings.tsx
 #: apps/mobile/app/bot-settings.tsx
 #: apps/mobile/app/group-settings.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/messages/SecretAskCard.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 #: apps/web/src/components/teach/SkillDraftCard.tsx
@@ -11414,10 +11185,6 @@ msgstr "10分以内に{app}から<0>{code}</0>を送信してください。"
 msgid "Send <0>{code}</0> to <1>{address}</1> from {app} within 10 minutes."
 msgstr "10分以内に{app}から<1>{address}</1>へ<0>{code}</0>を送信してください。"
 
-#: apps/web/src/pages/auth/Redeem.tsx
-msgid "Send a new code"
-msgstr ""
-
 #: apps/mobile/components/thread/ask-block.tsx
 msgid "Send answer"
 msgstr "回答を送信"
@@ -11511,10 +11278,6 @@ msgstr "サーバーURL"
 #: apps/mobile/components/inbox/server-menu.tsx
 msgid "Server: {title}"
 msgstr "サーバー: {title}"
-
-#: apps/mobile/components/inbox/server-menu.tsx
-msgid "Server: {title}, unread chats in another organization"
-msgstr ""
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
@@ -11891,10 +11654,8 @@ msgstr "ログアウトすると未送信のメッセージが削除されます
 msgid "Silence notifications"
 msgstr "通知をミュート"
 
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Site"
@@ -12041,7 +11802,6 @@ msgstr "問題が発生しました。もう一度お試しください。"
 #: apps/mobile/app/new-organization.tsx
 #: apps/mobile/app/page-share.tsx
 #: apps/mobile/components/calls/IncomingCall.tsx
-#: apps/mobile/components/vault/credential-provider-vault.tsx
 #: apps/mobile/lib/api/api.ts
 #: apps/mobile/lib/api/verified-scope.ts
 #: apps/mobile/lib/calls/call-deps.ts
@@ -12564,10 +12324,6 @@ msgstr "URLにホストがありません"
 msgid "That voice isn't offered by this server, so it used {served} instead."
 msgstr "この音声はこのサーバーでは提供されていないため、代わりに {served} を使用しました。"
 
-#: apps/web/src/components/billing/AgyQuota.tsx
-msgid "The account could not be switched."
-msgstr ""
-
 #: apps/mobile/components/thread/failed-send-bubble.tsx
 #: apps/web/src/pages/shell/composer/composer-error.tsx
 msgid "The bot can use the file but won't see the picture."
@@ -12652,10 +12408,6 @@ msgstr "プロバイダーへのリクエストが多すぎるため、このボ
 #: apps/mobile/lib/cards/run-error-presentation.ts
 msgid "The provider refused the key this bot used for its reply."
 msgstr "このボットが返信に使用したキーはプロバイダーに拒否されました。"
-
-#: apps/web/src/components/billing/AgyQuota.tsx
-msgid "The quota could not be read."
-msgstr ""
 
 #: apps/web/src/lib/bots/agent-import-errors.ts
 msgid "The reply looks cut off. Ask the Bot for the rest, then paste both."
@@ -13002,10 +12754,6 @@ msgstr "このページを読み込めませんでした"
 msgid "This page isn't available"
 msgstr "このページは利用できません"
 
-#: packages/i18n/src/page-review.ts
-msgid "This page may not be shared with your account, or the link may be outdated. Ask the sender to check your access and the link."
-msgstr ""
-
 #: apps/mobile/app/routine.tsx
 #: apps/mobile/app/routines.tsx
 msgid "This permanently deletes the routine and its run history."
@@ -13098,11 +12846,6 @@ msgstr "このテンプレートは利用できなくなりました。"
 msgid "This template was just updated. Check it again."
 msgstr "このテンプレートはたった今更新されました。もう一度確認してください。"
 
-#: apps/mobile/components/bots/login-bot-group.tsx
-#: apps/web/src/components/credential-providers/LoginBotSettings.tsx
-msgid "This turns off its shell, file-writing, desktop and image tools, and deletes the files on its computer. Credential providers then fill logins on it."
-msgstr ""
-
 #: apps/web/src/pages/space/Artifacts.tsx
 msgid "This week"
 msgstr "今週"
@@ -13142,7 +12885,6 @@ msgstr "タイムゾーン"
 msgid "Timing may differ"
 msgstr "実行タイミングが異なる場合があります"
 
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/web/src/pages/space/Board.tsx
 msgid "Title"
@@ -13349,7 +13091,6 @@ msgstr "信頼済みサイト"
 #: apps/mobile/components/thread/thread-error-notice.tsx
 #: apps/mobile/components/ui/app-error-boundary.tsx
 #: apps/mobile/lib/pages/page-load-failure.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/pages/PageNotice.tsx
 #: apps/web/src/components/pages/PageReviewHost.tsx
 #: apps/web/src/components/pages/PagesList.tsx
@@ -13598,10 +13339,6 @@ msgstr "ログインをインポートするにはサーバーを更新してく
 msgid "Update your server to use AI data sharing in this mobile version."
 msgstr "このモバイル版でAIデータ共有を使うには、サーバーを更新してください。"
 
-#: apps/web/src/components/billing/AgyQuota.tsx
-msgid "Updated {fetchedAt}"
-msgstr ""
-
 #: apps/mobile/lib/pages/page-card.tsx
 msgid "Updated below"
 msgstr "下で更新済み"
@@ -13723,10 +13460,6 @@ msgstr "http または https のURLを使用してください"
 #: apps/mobile/app/server.tsx
 msgid "Use default server"
 msgstr "デフォルトのサーバーを使用"
-
-#: apps/web/src/components/billing/AgyQuota.tsx
-msgid "Use for all bots"
-msgstr ""
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -13931,11 +13664,6 @@ msgstr "文字起こしを表示"
 msgid "View transcript: {platform}, {time}"
 msgstr "文字起こしを表示: {platform}, {time}"
 
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
-msgid "Visible to the bot"
-msgstr ""
-
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
@@ -13977,11 +13705,6 @@ msgstr "ログインを待っています"
 #: apps/mobile/app/(settings)/model-connection.tsx
 msgid "Waiting for you to sign in. The code expires in about {minutes} minutes."
 msgstr "ログインを待っています。コードの有効期限は約{minutes}分です。"
-
-#: apps/mobile/lib/vault/credential-providers.ts
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-msgid "Waiting for your provider"
-msgstr ""
 
 #: apps/web/src/lib/chat/roster-status.ts
 msgid "Waiting in line…"
@@ -14146,10 +13869,8 @@ msgstr "変更があったとき"
 msgid "When to run"
 msgstr "実行タイミング"
 
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "When to use"
@@ -14446,12 +14167,6 @@ msgstr "トライアル終了後、プランは {tierTargetLabel} になりま�
 msgid "Your plan does not include this size."
 msgstr "このサイズはご利用のプランに含まれていません。"
 
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
-msgid "Your provider hasn't paired yet. Run the pairing command, then try again."
-msgstr ""
-
 #: apps/mobile/lib/settings/ai-consent.ts
 msgid "Your recordings and the text you play are sent for transcription and speech."
 msgstr "文字起こしと音声生成のために、録音と再生するテキストが送信されます。"
@@ -14513,3 +14228,89 @@ msgstr "データ保持なし"
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "ZIP or postal code"
 msgstr "郵便番号"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Antigravity quota"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Updated {fetchedAt}"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Refresh Antigravity quota"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Reading the quota…"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "The quota could not be read."
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Refreshing failed. Showing the last reading."
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "{left}% left"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Resets {reset}"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Use for all bots"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Not signed in. Sign this account in on the server to use it."
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "{requested} is not signed in, so bots use the first signed-in account."
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "The account could not be switched."
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Active: {activeName} ({activeEmail})"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Active: {activeName}"
+msgstr ""
+
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Refresh {name} quota"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Antigravity quota for {name}"
+msgstr ""
+
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Gemini weekly and five-hour remaining"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Claude and GPT weekly and five-hour remaining"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Not yet read."
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Checked just now"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Checked {relative}"
+msgstr ""

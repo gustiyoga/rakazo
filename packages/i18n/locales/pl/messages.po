@@ -13,7 +13,6 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 
-#: apps/web/src/pages/shell/app-rail.tsx
 #: apps/web/src/pages/shell/sidebar/sidebar-roster.tsx
 msgid " (unread)"
 msgstr " (nieprzeczytane)"
@@ -278,10 +277,6 @@ msgstr "Tu {bot}. Cześć {name}."
 msgid "{botCount, plural, one {Delete {name} and its # bot?} other {Delete {name} and its # bots?}}"
 msgstr "{botCount, plural, one {Usunąć {name} i # bota w tej przestrzeni?} few {Usunąć {name} i # boty w tej przestrzeni?} many {Usunąć {name} i # botów w tej przestrzeni?} other {Usunąć {name} i # bota w tej przestrzeni?}}"
 
-#: apps/web/src/pages/shell/computers/use-computer-controls.tsx
-msgid "{busyBotName} is using it"
-msgstr ""
-
 #: apps/mobile/app/(settings)/account.tsx
 msgid "{calls} calls, {tokens} tokens"
 msgstr "Wywołania: {calls}, tokeny: {tokens}"
@@ -411,10 +406,6 @@ msgstr "{days} dni bezpłatnie, potem {price} / miesiąc. Anuluj w dowolnym mome
 msgid "{days} days free, then {price} / year. Cancel anytime."
 msgstr "{days} dni bezpłatnie, potem {price} / rok. Anuluj w dowolnym momencie."
 
-#: apps/web/src/pages/auth/AdminPage.tsx
-msgid "{daysBehind, plural, one {This server is # day behind {latestRelease}.} other {This server is # days behind {latestRelease}.}}"
-msgstr ""
-
 #: apps/mobile/components/thread/message-bubble.tsx
 msgid "{from} messaged {to}"
 msgstr "{from} wysyła wiadomość do {to}"
@@ -471,10 +462,6 @@ msgstr "{label}, puste"
 #: apps/mobile/app/(settings)/account.tsx
 msgid "{left} of {limit} left"
 msgstr "Pozostało {left} z {limit}"
-
-#: apps/web/src/components/billing/AgyQuota.tsx
-msgid "{left}% left"
-msgstr ""
 
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 msgid "{moreSteps, plural, one {and # more} other {and # more}}"
@@ -577,10 +564,6 @@ msgstr "{name}, wyłączone"
 #: apps/mobile/lib/routines/routine.ts
 msgid "{name}, On"
 msgstr "{name}, włączone"
-
-#: apps/mobile/components/inbox/organization-menu.tsx
-msgid "{name}, unread chats in another organization"
-msgstr ""
 
 #: packages/i18n/src/computer-usage.ts
 msgid "{name}’s computer"
@@ -737,10 +720,6 @@ msgstr "{provider} nie odpowiedział na czas. Spróbuj ponownie."
 #: apps/web/src/components/teach/TeachRecordingChrome.tsx
 msgid "{remaining} left"
 msgstr "Pozostało {remaining}"
-
-#: apps/web/src/components/billing/AgyQuota.tsx
-msgid "{requested} is not signed in, so bots use the first signed-in account."
-msgstr ""
 
 #: apps/mobile/app/(settings)/account.tsx
 msgid "{runs} runs, {tokens} tokens"
@@ -1115,20 +1094,11 @@ msgid "Actions for {name}"
 msgstr "Działania dla {name}"
 
 #: apps/mobile/app/routine.tsx
-#: apps/web/src/components/billing/AgyQuota.tsx
 #: apps/web/src/pages/routines/RoutineEditor.tsx
 #: apps/web/src/pages/settings/BillingSettingsPanel.tsx
 #: packages/i18n/src/routine-approval.ts
 msgid "Active"
 msgstr "Aktywne"
-
-#: apps/web/src/components/billing/AgyQuota.tsx
-msgid "Active: {activeName}"
-msgstr ""
-
-#: apps/web/src/components/billing/AgyQuota.tsx
-msgid "Active: {activeName} ({activeEmail})"
-msgstr ""
 
 #: apps/mobile/components/routines/routine-list.ios.tsx
 #: apps/mobile/components/routines/routine-list.tsx
@@ -1187,7 +1157,6 @@ msgstr "Dodaj plik lub folder do obserwowania"
 msgid "Add a model in Settings to use this."
 msgstr "Aby użyć tej funkcji, dodaj model w Ustawieniach."
 
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Add a note"
 msgstr "Dodaj notatkę"
@@ -1387,10 +1356,8 @@ msgstr "Dodano: {name}"
 msgid "Adding…"
 msgstr "Dodawanie…"
 
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Address"
@@ -1728,15 +1695,6 @@ msgstr "Anthropic API"
 #: apps/web/src/pages/model-settings/compatible-model-fields.tsx
 msgid "Anthropic Messages"
 msgstr "Anthropic Messages"
-
-#: apps/web/src/components/billing/AgyQuota.tsx
-#: apps/web/src/components/billing/AgyQuotaHint.tsx
-msgid "Antigravity quota"
-msgstr ""
-
-#: apps/web/src/components/billing/AgyQuotaHint.tsx
-msgid "Antigravity quota for {name}"
-msgstr ""
 
 #: apps/web/src/pages/routines/routine-editor/mcp-event-fields.tsx
 msgid "Any"
@@ -2090,7 +2048,6 @@ msgstr "Studio awatara"
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
-#: apps/web/src/components/pages/PageReviewHost.tsx
 #: apps/web/src/components/settings/SettingsPageHeader.tsx
 #: apps/web/src/pages/auth/AdminAccessPage.tsx
 #: apps/web/src/pages/auth/AdminDefaultsPage.tsx
@@ -2527,7 +2484,6 @@ msgstr "Nie odczytuje obrazów"
 #: apps/mobile/app/routines.tsx
 #: apps/mobile/app/server.tsx
 #: apps/mobile/app/space-members.tsx
-#: apps/mobile/components/bots/login-bot-group.tsx
 #: apps/mobile/components/bots/profile-edit-dialog.tsx
 #: apps/mobile/components/cards/AskActions.tsx
 #: apps/mobile/components/computers/computer-home-versions.tsx
@@ -2546,8 +2502,6 @@ msgstr "Nie odczytuje obrazów"
 #: apps/mobile/components/ui/name-dialog-compose.tsx
 #: apps/mobile/components/ui/name-dialog.tsx
 #: apps/mobile/components/vault/confirm-identity.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/mobile/components/vault/credential-provider-vault.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/lib/bots/bot-lifecycle.ts
 #: apps/mobile/lib/cards/ask-action-label.ts
@@ -2562,8 +2516,6 @@ msgstr "Nie odczytuje obrazów"
 #: apps/web/src/components/billing/ModelCredits.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
 #: apps/web/src/components/ConfirmDialog.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/components/messages/markdown-link-prompt.tsx
@@ -2809,21 +2761,8 @@ msgstr "Sprawdź połączenie i spróbuj ponownie."
 
 #: apps/mobile/app/sign-in.tsx
 #: apps/web/src/pages/auth/Auth.tsx
-#: apps/web/src/pages/auth/Redeem.tsx
 msgid "Check your email"
 msgstr "Sprawdź pocztę"
-
-#: apps/web/src/components/billing/AgyQuotaHint.tsx
-msgid "Checked {checked}"
-msgstr ""
-
-#: apps/web/src/components/billing/AgyQuotaHint.tsx
-msgid "Checked {relative}"
-msgstr ""
-
-#: apps/web/src/components/billing/AgyQuotaHint.tsx
-msgid "Checked just now"
-msgstr ""
 
 #: apps/web/src/components/computers/ComputersUnavailableHint.tsx
 msgid "Checking computer setup…"
@@ -2950,10 +2889,6 @@ msgstr "Zarezerwuj"
 #: apps/mobile/components/bots/bot-email.tsx
 msgid "Claim {address}"
 msgstr "Zarezerwuj {address}"
-
-#: apps/web/src/components/billing/AgyQuotaHint.tsx
-msgid "Claude and GPT weekly and five-hour remaining"
-msgstr ""
 
 #: packages/adapters/src/models/model-provider-registry.ts
 msgid "Claude subscription"
@@ -3119,7 +3054,7 @@ msgstr "Komputer w chmurze"
 msgid "Code"
 msgstr "Kod"
 
-#: apps/web/src/components/account/EmailCodeInput.tsx
+#: apps/web/src/pages/auth/Auth.tsx
 msgctxt "email sign-in"
 msgid "Code"
 msgstr "Kod"
@@ -3315,10 +3250,7 @@ msgstr "Potwierdź usunięcie"
 #: apps/mobile/components/integrations/integration-catalog-search.tsx
 #: apps/mobile/components/integrations/integration-detail.tsx
 #: apps/mobile/components/models/model-picker-list.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/mobile/components/vault/credential-provider-vault.tsx
 #: apps/mobile/lib/cards/app-connect.ts
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/integrations/IntegrationSetup.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
@@ -3598,7 +3530,6 @@ msgstr "Rozmowy, nazwy, wspomnienia, wyszukiwania oraz identyfikatory botów i p
 #: apps/mobile/components/bots/bot-email.tsx
 #: apps/mobile/components/messages/code-copy-button.tsx
 #: apps/web/src/components/BotEmailAddressField.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/messages/ArtifactFileCard.tsx
 #: apps/web/src/components/messages/markdown-copy.tsx
 #: apps/web/src/components/pages/PagePeople.tsx
@@ -3623,9 +3554,7 @@ msgstr "Skopiowano, otwórz ponownie"
 #: apps/mobile/components/cards/run-error-sheet.tsx
 #: apps/mobile/components/thread/message-row.tsx
 #: apps/mobile/components/thread/selection-bar.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/pages/shell/chat/message-hover-actions.tsx
 msgid "Copy"
@@ -3901,7 +3830,6 @@ msgstr "Nie udało się połączyć. Zacznij od nowa w kliencie MCP."
 #: apps/web/src/lib/auth/account-security.ts
 #: apps/web/src/lib/auth/sso-flow.ts
 #: apps/web/src/pages/auth/Auth.tsx
-#: apps/web/src/pages/auth/Redeem.tsx
 #: apps/web/src/pages/shell/computers/use-computer-controls.tsx
 #: packages/i18n/src/user-error.ts
 msgid "Could not continue"
@@ -4204,7 +4132,6 @@ msgstr "Nie udało się wczytać godzin pracy komputera"
 msgid "Could not load computer settings"
 msgstr "Nie udało się wczytać ustawień komputera"
 
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/vault/VaultSettings.tsx
 msgid "Could not load credentials."
 msgstr "Nie udało się wczytać danych uwierzytelniających."
@@ -4550,7 +4477,6 @@ msgid "Could not remove the credential"
 msgstr "Nie udało się usunąć danych uwierzytelniających"
 
 #: apps/mobile/app/(settings)/vault.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 msgid "Could not remove the item"
 msgstr "Nie udało się usunąć elementu"
 
@@ -4623,7 +4549,6 @@ msgstr "Nie udało się uruchomić rutyny"
 #: apps/mobile/app/(settings)/mcp-server.tsx
 #: apps/mobile/app/(settings)/memory-note.tsx
 #: apps/mobile/app/(settings)/team-conversation.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 #: apps/web/src/pages/settings/AccountSettingsOverlay.tsx
@@ -4728,7 +4653,6 @@ msgstr "Nie udało się zapisać modelu mowy"
 msgid "Could not save that voice"
 msgstr "Nie udało się zapisać głosu"
 
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/vault/VaultSettings.tsx
 msgid "Could not save the credential"
 msgstr "Nie udało się zapisać danych uwierzytelniających"
@@ -5154,12 +5078,6 @@ msgstr "Tworzenie…"
 #: apps/web/src/pages/plugins/source-form.tsx
 msgid "Credential"
 msgstr "Dane uwierzytelniające"
-
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/mobile/components/vault/credential-provider-vault.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-msgid "Credential providers"
-msgstr ""
 
 #: apps/web/src/pages/plugins/source-form.tsx
 msgid "Credentials are encrypted and never sent to the model."
@@ -5695,10 +5613,8 @@ msgstr "Odrzucono"
 #: apps/mobile/app/(settings)/wallet.tsx
 #: apps/mobile/app/meeting-calendar.tsx
 #: apps/mobile/components/models/model-providers.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/lib/models/model-disconnect.ts
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/settings/McpClientsSettings.tsx
 #: apps/web/src/pages/integrations/McpServersOverlay.tsx
 #: apps/web/src/pages/model-settings/ModelSettingsOverlay.tsx
@@ -5724,9 +5640,7 @@ msgid "Disconnect {name}"
 msgstr "Rozłącz {name}"
 
 #: apps/mobile/app/(settings)/wallet.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/lib/models/model-disconnect.ts
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/pages/settings/PaymentWalletSettingsPanel.tsx
 msgid "Disconnect {name}?"
 msgstr "Rozłączyć {name}?"
@@ -5837,11 +5751,9 @@ msgstr "Nie masz konta?"
 #: apps/mobile/components/messages/select-text-sheet.tsx
 #: apps/mobile/components/thread/ask-block.tsx
 #: apps/mobile/components/thread/routine-event-row.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
 #: apps/mobile/lib/board/board.ts
 #: apps/web/src/components/computers/ComputerCard.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/messages/ToolActivityDisclosure.tsx
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 #: apps/web/src/components/teach/SkillDraftCard.tsx
@@ -5853,11 +5765,6 @@ msgstr "Nie masz konta?"
 #: packages/i18n/src/activity.ts
 msgid "Done"
 msgstr "Gotowe"
-
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-msgid "Done clears what you copied from the clipboard."
-msgstr ""
 
 #: apps/mobile/components/computers/computer-keyboard-bar.tsx
 msgid "Down"
@@ -5926,7 +5833,6 @@ msgstr "Wcześniejsza wersja"
 #: apps/mobile/components/cards/AskActions.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/messages/AskCard.tsx
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
@@ -6084,10 +5990,6 @@ msgstr "Wpisz adres HTTPS"
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Enter each site as an HTTPS address a login can be saved for."
 msgstr "Wpisz każdą witrynę jako adres HTTPS, dla którego można zapisać login."
-
-#: apps/web/src/pages/auth/Redeem.tsx
-msgid "Enter the code sent to {email}"
-msgstr ""
 
 #: apps/web/src/components/models/SubscriptionSignInSteps.tsx
 msgid "Enter this code at {host}"
@@ -6530,10 +6432,6 @@ msgstr "Token bramy"
 msgid "Gateway URL"
 msgstr "Adres URL bramy"
 
-#: apps/web/src/components/billing/AgyQuotaHint.tsx
-msgid "Gemini weekly and five-hour remaining"
-msgstr ""
-
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/pages/settings/settings-nav.ts
@@ -6752,11 +6650,6 @@ msgstr "Cześć, tak będzie brzmiał mój głos."
 msgid "Hidden"
 msgstr "Ukryte"
 
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
-msgid "Hidden from the bot"
-msgstr ""
-
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 msgid "Hide"
 msgstr "Ukryj"
@@ -6860,10 +6753,6 @@ msgstr "Jak widzą go inne boty"
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 msgid "How to know it worked"
 msgstr "Jak sprawdzić, że zadziałało"
-
-#: apps/web/src/pages/auth/AdminPage.tsx
-msgid "How to upgrade"
-msgstr ""
 
 #: apps/mobile/app/(settings)/signup-survey.tsx
 #: apps/web/src/components/account/SignupSurvey.tsx
@@ -7204,11 +7093,6 @@ msgstr "Nie udało się otworzyć. Spróbuj ponownie z paska bocznego."
 msgid "It may have been deleted, or it belongs to someone else."
 msgstr "Mogła zostać usunięta lub należy do kogoś innego."
 
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
-msgid "Item"
-msgstr ""
-
 #: apps/web/src/components/vault/VaultSettings.tsx
 msgid "Items"
 msgstr "Elementy"
@@ -7233,11 +7117,6 @@ msgstr "Jego instrukcje przekraczają limit długości dla bota."
 #: apps/mobile/app/pages.tsx
 msgid "Its link stops working. This cannot be undone."
 msgstr "Link przestanie działać. Tej operacji nie można cofnąć."
-
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-msgid "Its logins stop filling. Also run your provider's unpair command."
-msgstr ""
 
 #: apps/web/src/components/pages/PagesList.tsx
 msgid "Its shared link stops working and its cards in chat show it as deleted. This can't be undone."
@@ -7389,11 +7268,6 @@ msgstr "Ostatnie sprawdzenie {checkedAt}: wykryto zmiany"
 #: apps/web/src/pages/routines/routine-editor/trigger-cards.tsx
 msgid "Last check {checkedAt}: no changes"
 msgstr "Ostatnie sprawdzenie {checkedAt}: bez zmian"
-
-#: apps/mobile/lib/vault/credential-providers.ts
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-msgid "Last synced {synced}"
-msgstr ""
 
 #: apps/web/src/components/account/SocialSignInButtons.tsx
 msgid "Last used"
@@ -7613,7 +7487,6 @@ msgstr "Wczytywanie dostawców głosu…"
 #: apps/mobile/components/integrations/integration-plugins.tsx
 #: apps/mobile/components/thread/thread-list-controls.tsx
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/components/integrations/skills-dialog.tsx
 #: apps/web/src/components/PageLoading.tsx
@@ -7647,22 +7520,10 @@ msgstr "Dostęp do lokalnego komputera wymaga najnowszej aplikacji komputerowej.
 msgid "Log out"
 msgstr "Wyloguj się"
 
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/lib/vault/vault.ts
 #: apps/web/src/components/vault/kinds.tsx
 msgid "Login"
 msgstr "Login"
-
-#: apps/mobile/components/bots/login-bot-group.tsx
-#: apps/web/src/components/credential-providers/LoginBotSettings.tsx
-msgid "Login bot"
-msgstr ""
-
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/mobile/components/vault/credential-provider-vault.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
-msgid "Login from {label}"
-msgstr ""
 
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/web/src/components/vault/kinds.tsx
@@ -7720,11 +7581,6 @@ msgstr "Ustaw jako administratora"
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
 msgid "Make member"
 msgstr "Ustaw jako członka"
-
-#: apps/mobile/components/bots/login-bot-group.tsx
-#: apps/web/src/components/credential-providers/LoginBotSettings.tsx
-msgid "Make this a login bot"
-msgstr ""
 
 #: apps/web/src/pages/settings/BillingSettingsPanel.tsx
 msgid "Manage"
@@ -8200,8 +8056,6 @@ msgstr "Co miesiąc, 1. dnia"
 #: apps/mobile/app/artifact.tsx
 #: apps/mobile/components/integrations/integration-plugins.tsx
 #: apps/mobile/components/thread/message-row.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
 #: apps/web/src/components/spaces/SpaceMembersSettings.tsx
 #: apps/web/src/pages/plugins/plugin-browse.tsx
 #: apps/web/src/pages/plugins/PluginsOverlay.tsx
@@ -8274,10 +8128,7 @@ msgstr "Wyciszono"
 #: apps/mobile/app/sign-in.tsx
 #: apps/mobile/components/ui/name-dialog-compose.tsx
 #: apps/mobile/components/ui/name-dialog.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/spaces/CreateOrganizationDialog.tsx
 #: apps/web/src/components/teach/SkillDraftCard.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
@@ -8363,11 +8214,6 @@ msgstr "Wymaga uwagi"
 #: packages/i18n/src/activity.ts
 msgid "Needs input"
 msgstr "Wymaga danych"
-
-#: apps/mobile/components/bots/login-bot-group.tsx
-#: apps/web/src/components/credential-providers/LoginBotSettings.tsx
-msgid "Needs its own Private computer in a Space you don't share, and no run in progress."
-msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
@@ -8463,7 +8309,6 @@ msgstr "Nowe instrukcje"
 msgid "New item"
 msgstr "Nowy element"
 
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/vault/VaultSettings.tsx
 msgid "New login"
 msgstr "Nowy login"
@@ -8631,11 +8476,6 @@ msgstr "Nie ma jeszcze komentarzy."
 #: packages/i18n/src/computer-usage.ts
 msgid "No computer hours used yet"
 msgstr "Nie wykorzystano jeszcze godzin pracy komputera"
-
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
-msgid "No items yet."
-msgstr ""
 
 #: apps/mobile/components/cards/OutgoingDraftCard.tsx
 #: apps/mobile/components/thread/message-bubble.tsx
@@ -8840,19 +8680,9 @@ msgstr "Nie dodano: {0}"
 msgid "Not added: {list}"
 msgstr "Nie dodano: {list}"
 
-#: apps/mobile/lib/vault/credential-providers.ts
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-msgid "Not available here"
-msgstr ""
-
 #: apps/web/src/components/integrations/McpServerHealthLine.tsx
 msgid "Not checked yet"
 msgstr "Jeszcze nie sprawdzono"
-
-#: apps/mobile/lib/vault/credential-providers.ts
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-msgid "Not connected"
-msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/i18n/src/plugin-catalog.ts
@@ -8925,10 +8755,6 @@ msgstr "Nie wysłano. Dotknij, aby wyświetlić opcje"
 msgid "Not sent. Tap to retry"
 msgstr "Nie wysłano. Dotknij, aby spróbować ponownie"
 
-#: apps/web/src/components/billing/AgyQuota.tsx
-msgid "Not signed in. Sign this account in on the server to use it."
-msgstr ""
-
 #: apps/web/src/pages/shell/bots/agent-import-plan.tsx
 #: apps/web/src/pages/shell/bots/import-status.ts
 msgid "Not supported in Rakazo"
@@ -8946,10 +8772,6 @@ msgstr "Nie działa"
 #: apps/web/src/components/integrations/McpServerHealthLine.tsx
 msgid "Not working"
 msgstr "Nie działa"
-
-#: apps/web/src/components/billing/AgyQuotaHint.tsx
-msgid "Not yet read."
-msgstr ""
 
 #: apps/mobile/app/(settings)/memory.tsx
 #: apps/web/src/pages/space/KnowledgeSection.tsx
@@ -9042,11 +8864,6 @@ msgstr "Według harmonogramu"
 #: packages/i18n/src/cron.ts
 msgid "on day {day} at {time}"
 msgstr "dnia {day} o {time}"
-
-#: apps/mobile/components/bots/login-bot-group.tsx
-#: apps/web/src/components/credential-providers/LoginBotSettings.tsx
-msgid "On since {since}"
-msgstr ""
 
 #: packages/i18n/src/cron.ts
 msgid "on the 1st at {time}"
@@ -9475,11 +9292,6 @@ msgstr "Tutaj pojawią się strony utworzone dla Ciebie przez tę grupę."
 msgid "Pages this group builds for you appear here. Ask for a dashboard, tracker or plan to make one."
 msgstr "Tutaj pojawią się strony tworzone dla Ciebie przez tę grupę. Poproś o panel, rejestr lub plan."
 
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-msgid "Pair"
-msgstr ""
-
 #: apps/mobile/app/(settings)/profile.tsx
 #: apps/web/src/components/account/PasskeySettings.tsx
 msgid "Passkey"
@@ -9557,11 +9369,6 @@ msgstr "Wklej wyświetlony kod"
 #: apps/web/src/pages/shell/bots/agent-import.tsx
 msgid "Paste the reply"
 msgstr "Wklej odpowiedź"
-
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-msgid "Paste this into your provider's pairing command. It won't be shown again."
-msgstr ""
 
 #: apps/mobile/app/(settings)/voice.tsx
 #: apps/web/src/pages/settings/VoiceSettingsOverlay.tsx
@@ -10011,10 +9818,6 @@ msgstr "Odczytać przypomnienia?"
 msgid "Read replies aloud"
 msgstr "Czytaj odpowiedzi na głos"
 
-#: apps/web/src/components/billing/AgyQuota.tsx
-msgid "Reading the quota…"
-msgstr ""
-
 #: apps/mobile/components/integrations/tool-permissions.tsx
 #: apps/web/src/pages/plugins/tool-permissions.tsx
 msgid "Reads"
@@ -10211,32 +10014,13 @@ msgstr "Adres URI przekierowania"
 msgid "Refresh"
 msgstr "Odśwież"
 
-#: apps/web/src/components/billing/AgyQuota.tsx
-#: apps/web/src/components/billing/AgyQuotaHint.tsx
-msgid "Refresh {name} quota"
-msgstr ""
-
-#: apps/web/src/components/billing/AgyQuota.tsx
-msgid "Refresh Antigravity quota"
-msgstr ""
-
 #: apps/web/src/components/billing/ModelCredits.tsx
 msgid "Refresh credits"
 msgstr "Odśwież środki"
 
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
-msgid "Refresh items"
-msgstr ""
-
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 msgid "Refresh view"
 msgstr "Odśwież widok"
-
-#: apps/web/src/components/billing/AgyQuota.tsx
-msgid "Refreshing failed. Showing the last reading."
-msgstr ""
 
 #: apps/web/src/components/teach/TeachComputerOverlay.tsx
 msgid "Refreshing…"
@@ -10296,11 +10080,9 @@ msgstr "Zdalny serwer MCP"
 #: apps/mobile/app/space-members.tsx
 #: apps/mobile/components/integrations/integration-detail.tsx
 #: apps/mobile/components/models/model-role-settings.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/login-fields-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
 #: apps/web/src/components/settings/TrustedLinkSitesSettings.tsx
 #: apps/web/src/components/spaces/OrganizationMembersSettings.tsx
@@ -10367,7 +10149,6 @@ msgstr "Usuń {name}"
 #: apps/mobile/app/(settings)/tool-source.tsx
 #: apps/mobile/app/(settings)/vault.tsx
 #: apps/mobile/app/space-members.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 msgid "Remove {name}?"
 msgstr "Usunąć {name}?"
 
@@ -10375,7 +10156,6 @@ msgstr "Usunąć {name}?"
 msgid "Remove {removingName}?"
 msgstr "Usunąć {removingName}?"
 
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 msgid "Remove {secretName}? Bots will no longer be able to use it."
 msgstr "Usunąć {secretName}? Boty nie będą już mogły z tego korzystać."
@@ -10666,11 +10446,6 @@ msgstr "Limit odnawia się {0}"
 msgid "Resets {date}."
 msgstr "Limit odnawia się {date}."
 
-#: apps/web/src/components/billing/AgyQuota.tsx
-#: apps/web/src/components/billing/AgyQuotaHint.tsx
-msgid "Resets {reset}"
-msgstr ""
-
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
 msgid "Resets in {reset}"
@@ -10777,7 +10552,6 @@ msgstr "Wznów powiadomienia"
 #: apps/mobile/components/models/model-role-settings.tsx
 #: apps/mobile/components/settings/approval-settings-rows.tsx
 #: apps/mobile/components/ui/load-failure.tsx
-#: apps/mobile/components/vault/credential-provider-vault.tsx
 #: apps/web/src/components/account/AccountAccess.tsx
 #: apps/web/src/components/account/PasskeySettings.tsx
 #: apps/web/src/components/bot-templates/bot-templates-dialog.tsx
@@ -11045,14 +10819,12 @@ msgstr "sobota"
 #: apps/mobile/components/thread/ask-block.tsx
 #: apps/mobile/components/ui/name-dialog-compose.tsx
 #: apps/mobile/components/ui/name-dialog.tsx
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/lib/dialogs/text-prompt.ts
 #: apps/mobile/lib/inbox/use-inbox-chat-actions.ts
 #: apps/web/src/components/account/PasskeySettings.tsx
 #: apps/web/src/components/billing/SpendingLimitSettings.tsx
 #: apps/web/src/components/computers/ComputerProviderSettings.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/messages/SecretAskCard.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
@@ -11173,7 +10945,6 @@ msgstr "Zapisywanie..."
 #: apps/mobile/app/(settings)/model-settings.tsx
 #: apps/mobile/app/bot-settings.tsx
 #: apps/mobile/app/group-settings.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/messages/SecretAskCard.tsx
 #: apps/web/src/components/models/ProviderSettingsForm.tsx
 #: apps/web/src/components/teach/SkillDraftCard.tsx
@@ -11414,10 +11185,6 @@ msgstr "Wyślij <0>{code}</0> z aplikacji {app} w ciągu 10 minut."
 msgid "Send <0>{code}</0> to <1>{address}</1> from {app} within 10 minutes."
 msgstr "Wyślij <0>{code}</0> na <1>{address}</1> z aplikacji {app} w ciągu 10 minut."
 
-#: apps/web/src/pages/auth/Redeem.tsx
-msgid "Send a new code"
-msgstr ""
-
 #: apps/mobile/components/thread/ask-block.tsx
 msgid "Send answer"
 msgstr "Wyślij odpowiedź"
@@ -11511,10 +11278,6 @@ msgstr "Adres URL serwera"
 #: apps/mobile/components/inbox/server-menu.tsx
 msgid "Server: {title}"
 msgstr "Serwer: {title}"
-
-#: apps/mobile/components/inbox/server-menu.tsx
-msgid "Server: {title}, unread chats in another organization"
-msgstr ""
 
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/web/src/components/billing/PlanUsage.tsx
@@ -11891,10 +11654,8 @@ msgstr "Wylogowanie usunie niewysłane wiadomości."
 msgid "Silence notifications"
 msgstr "Wycisz powiadomienia"
 
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "Site"
@@ -12041,7 +11802,6 @@ msgstr "Coś poszło nie tak. Spróbuj ponownie."
 #: apps/mobile/app/new-organization.tsx
 #: apps/mobile/app/page-share.tsx
 #: apps/mobile/components/calls/IncomingCall.tsx
-#: apps/mobile/components/vault/credential-provider-vault.tsx
 #: apps/mobile/lib/api/api.ts
 #: apps/mobile/lib/api/verified-scope.ts
 #: apps/mobile/lib/calls/call-deps.ts
@@ -12564,10 +12324,6 @@ msgstr "W tym adresie brakuje hosta"
 msgid "That voice isn't offered by this server, so it used {served} instead."
 msgstr "Ten głos nie jest dostępny na tym serwerze, więc zamiast niego użyto {served}."
 
-#: apps/web/src/components/billing/AgyQuota.tsx
-msgid "The account could not be switched."
-msgstr ""
-
 #: apps/mobile/components/thread/failed-send-bubble.tsx
 #: apps/web/src/pages/shell/composer/composer-error.tsx
 msgid "The bot can use the file but won't see the picture."
@@ -12652,10 +12408,6 @@ msgstr "Dostawca otrzymał zbyt wiele żądań, aby odpowiedzieć temu botowi."
 #: apps/mobile/lib/cards/run-error-presentation.ts
 msgid "The provider refused the key this bot used for its reply."
 msgstr "Dostawca odrzucił klucz użyty przez tego bota do odpowiedzi."
-
-#: apps/web/src/components/billing/AgyQuota.tsx
-msgid "The quota could not be read."
-msgstr ""
 
 #: apps/web/src/lib/bots/agent-import-errors.ts
 msgid "The reply looks cut off. Ask the Bot for the rest, then paste both."
@@ -13002,10 +12754,6 @@ msgstr "Nie udało się wczytać tej strony"
 msgid "This page isn't available"
 msgstr "Ta strona jest niedostępna"
 
-#: packages/i18n/src/page-review.ts
-msgid "This page may not be shared with your account, or the link may be outdated. Ask the sender to check your access and the link."
-msgstr ""
-
 #: apps/mobile/app/routine.tsx
 #: apps/mobile/app/routines.tsx
 msgid "This permanently deletes the routine and its run history."
@@ -13098,11 +12846,6 @@ msgstr "Ten szablon nie jest już dostępny."
 msgid "This template was just updated. Check it again."
 msgstr "Ten szablon został właśnie zaktualizowany. Sprawdź go ponownie."
 
-#: apps/mobile/components/bots/login-bot-group.tsx
-#: apps/web/src/components/credential-providers/LoginBotSettings.tsx
-msgid "This turns off its shell, file-writing, desktop and image tools, and deletes the files on its computer. Credential providers then fill logins on it."
-msgstr ""
-
 #: apps/web/src/pages/space/Artifacts.tsx
 msgid "This week"
 msgstr "Ten tydzień"
@@ -13142,7 +12885,6 @@ msgstr "Strefa czasowa"
 msgid "Timing may differ"
 msgstr "Czas uruchomienia może się różnić"
 
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/web/src/pages/space/Board.tsx
 msgid "Title"
@@ -13349,7 +13091,6 @@ msgstr "Zaufane witryny"
 #: apps/mobile/components/thread/thread-error-notice.tsx
 #: apps/mobile/components/ui/app-error-boundary.tsx
 #: apps/mobile/lib/pages/page-load-failure.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/pages/PageNotice.tsx
 #: apps/web/src/components/pages/PageReviewHost.tsx
 #: apps/web/src/components/pages/PagesList.tsx
@@ -13598,10 +13339,6 @@ msgstr "Zaktualizuj serwer, aby importować loginy."
 msgid "Update your server to use AI data sharing in this mobile version."
 msgstr "Zaktualizuj serwer, aby korzystać z udostępniania danych AI w tej wersji aplikacji mobilnej."
 
-#: apps/web/src/components/billing/AgyQuota.tsx
-msgid "Updated {fetchedAt}"
-msgstr ""
-
 #: apps/mobile/lib/pages/page-card.tsx
 msgid "Updated below"
 msgstr "Aktualizacja poniżej"
@@ -13723,10 +13460,6 @@ msgstr "Użyj adresu http lub https"
 #: apps/mobile/app/server.tsx
 msgid "Use default server"
 msgstr "Użyj domyślnego serwera"
-
-#: apps/web/src/components/billing/AgyQuota.tsx
-msgid "Use for all bots"
-msgstr ""
 
 #: apps/mobile/app/(settings)/plugin.tsx
 #: apps/web/src/components/integrations/plugin-marketplace.tsx
@@ -13931,11 +13664,6 @@ msgstr "Pokaż transkrypcję"
 msgid "View transcript: {platform}, {time}"
 msgstr "Pokaż transkrypcję: {platform}, {time}"
 
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
-msgid "Visible to the bot"
-msgstr ""
-
 #: apps/mobile/app/(settings)/_layout.tsx
 #: apps/mobile/app/(settings)/account.tsx
 #: apps/mobile/app/(settings)/ai-data-sharing.tsx
@@ -13977,11 +13705,6 @@ msgstr "Czekamy, aż się zalogujesz"
 #: apps/mobile/app/(settings)/model-connection.tsx
 msgid "Waiting for you to sign in. The code expires in about {minutes} minutes."
 msgstr "Czekamy, aż się zalogujesz. Kod wygaśnie za około {minutes} min."
-
-#: apps/mobile/lib/vault/credential-providers.ts
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-msgid "Waiting for your provider"
-msgstr ""
 
 #: apps/web/src/lib/chat/roster-status.ts
 msgid "Waiting in line…"
@@ -14146,10 +13869,8 @@ msgstr "Gdy coś się zmieni"
 msgid "When to run"
 msgstr "Kiedy uruchamiać"
 
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
 #: apps/mobile/components/vault/vault-item-editor.tsx
 #: apps/mobile/components/vault/vault-item-sheet.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
 #: apps/web/src/components/vault/VaultItemDetail.tsx
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "When to use"
@@ -14446,12 +14167,6 @@ msgstr "Po zakończeniu okresu próbnego plan zmieni się na {tierTargetLabel}."
 msgid "Your plan does not include this size."
 msgstr "Twój plan nie obejmuje tego rozmiaru."
 
-#: apps/mobile/components/vault/credential-provider-sheets.tsx
-#: apps/web/src/components/credential-providers/CredentialProvidersSection.tsx
-#: apps/web/src/components/credential-providers/ProviderLogins.tsx
-msgid "Your provider hasn't paired yet. Run the pairing command, then try again."
-msgstr ""
-
 #: apps/mobile/lib/settings/ai-consent.ts
 msgid "Your recordings and the text you play are sent for transcription and speech."
 msgstr "Twoje nagrania i odtwarzany tekst są wysyłane do transkrypcji i generowania mowy."
@@ -14513,3 +14228,89 @@ msgstr "Bez przechowywania danych"
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "ZIP or postal code"
 msgstr "Kod pocztowy"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Antigravity quota"
+msgstr "Limit Antigravity"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Updated {fetchedAt}"
+msgstr "Zaktualizowano {fetchedAt}"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Refresh Antigravity quota"
+msgstr "Odśwież limit Antigravity"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Reading the quota…"
+msgstr "Odczytywanie limitu…"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "The quota could not be read."
+msgstr "Nie udało się odczytać limitu."
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Refreshing failed. Showing the last reading."
+msgstr "Odświeżanie nie powiodło się. Pokazano ostatni odczyt."
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "{left}% left"
+msgstr "Pozostało {left}%"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Resets {reset}"
+msgstr "Reset: {reset}"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Use for all bots"
+msgstr "Użyj dla wszystkich botów"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Not signed in. Sign this account in on the server to use it."
+msgstr "Nie zalogowano. Zaloguj to konto na serwerze, aby z niego korzystać."
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "{requested} is not signed in, so bots use the first signed-in account."
+msgstr "{requested} nie jest zalogowane, więc boty używają pierwszego zalogowanego konta."
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "The account could not be switched."
+msgstr "Nie udało się przełączyć konta."
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Active: {activeName} ({activeEmail})"
+msgstr "Aktywne: {activeName} ({activeEmail})"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Active: {activeName}"
+msgstr "Aktywne: {activeName}"
+
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Refresh {name} quota"
+msgstr "Odśwież limit konta {name}"
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Antigravity quota for {name}"
+msgstr "Limit Antigravity dla {name}"
+
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Gemini weekly and five-hour remaining"
+msgstr "Pozostały limit Gemini tygodniowy i pięciogodzinny"
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Claude and GPT weekly and five-hour remaining"
+msgstr "Pozostały limit Claude i GPT tygodniowy i pięciogodzinny"
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Not yet read."
+msgstr "Jeszcze nie odczytano."
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Checked just now"
+msgstr "Sprawdzono przed chwilą"
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Checked {relative}"
+msgstr "Sprawdzono {relative}"
