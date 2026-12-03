@@ -118,7 +118,8 @@ export function AgyQuotaHint({
               onClick={onOpenUsage}
               className={
                 mini
-                  ? "h-auto min-h-8 flex-col gap-0 px-0.5 py-0.5 text-[10px] leading-tight"
+                  ? // off-scale: the sidebar badge must stay tiny
+                    "h-auto min-h-8 flex-col gap-0 px-0.5 py-0.5 text-[10px] leading-tight"
                   : "h-auto min-w-0 flex-1 flex-col items-stretch gap-0.5 px-2 py-1"
               }
             >
