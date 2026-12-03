@@ -1,3 +1,7 @@
+import { lstat, mkdir } from "node:fs/promises";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { isPrivateDirectory } from "../../../cli-models/cli-process.js";
 import type { AcpAgentDescriptor } from "../../../runtime/acp/acp-agent.js";
 import {
   activeAntigravityAccount,
@@ -6,8 +10,10 @@ import {
 } from "./accounts.js";
 import { ANTIGRAVITY_CLI_PROVIDER_ID } from "./provider-id.js";
 
+const PROFILE_DIRECTORY = ".rakazo-antigravity";
+
 const NO_SIGNED_IN_ACCOUNT =
-  "No Antigravity account is signed in. Sign one in with `agy acp --login`, run with that account's folder as HOME.";
+  "No Antigravity account is signed in. Sign one in with `agy acp --gemini-dir <account folder>/.gemini --login`.";
 
 /** The account a turn runs on: the one its session was keyed to, or the active one. */
 function turnAccount(scope: string | undefined) {
@@ -19,12 +25,18 @@ function turnAccount(scope: string | undefined) {
   return activeAntigravityAccount(process.env, accounts);
 }
 
+/** The CLI is only started on a profile its user alone can use, and that is not a redirect. */
+async function requirePrivate(path: string, label: string): Promise<void> {
+  if (!isPrivateDirectory(await lstat(path))) {
+    throw new Error(`Make ${label} a private directory before using Antigravity.`);
+  }
+}
+
 /**
- * The CLI runs `agy acp`, as installed. Rakazo never signs it in or reads its sign-in: the operator
- * signs in once with `agy acp --login`, as the server user or with an account folder as HOME.
- * Every session turns off all of the CLI's built-in tools, loads Rakazo's tool server up front so
- * its calls carry the server's name, and adds Rakazo's instructions to the CLI's system prompt,
- * which is as far as the CLI lets a client change it.
+ * The operator signs in through `agy acp --login` using the same profile as the bots (or, with
+ * account folders, one folder per Google account). Every session turns off the CLI's built-in
+ * tools, loads Rakazo's tool server up front so its calls carry the server's name, and appends
+ * Rakazo's instructions to the CLI's system prompt.
  */
 export const antigravityAgent: AcpAgentDescriptor = {
   id: ANTIGRAVITY_CLI_PROVIDER_ID,
@@ -33,15 +45,38 @@ export const antigravityAgent: AcpAgentDescriptor = {
   acceptsImages: true,
   notInstalled:
     "The Antigravity CLI is not installed on this server. Install it for the user that runs the Rakazo worker.",
-  signIn: "Run `agy acp --login` in a terminal as the user that runs the Rakazo worker.",
-  // The CLI reads its sign-in, settings and sessions from `$HOME/.gemini`. With account folders
-  // each turn runs with the active account's folder as HOME; without any it runs on the server
-  // user's own home, the sign-in made there with `agy acp --login`.
+  signIn: `Run \`agy acp --gemini-dir "$HOME/${PROFILE_DIRECTORY}" --login\` as the user that runs the Rakazo worker.`,
+  // With account folders each turn runs on the active account: `--gemini-dir` is that account's
+  // `.gemini` (where its sign-in lives) and HOME is the account folder. Without any, it runs on
+  // the single `~/.rakazo-antigravity` profile.
   async launch({ env, scope }) {
     const active = turnAccount(scope);
-    if (active.kind === "home") return { args: ["acp"], env };
     if (active.kind === "none") throw new Error(NO_SIGNED_IN_ACCOUNT);
-    return { args: ["acp"], env: antigravityAccountEnv(env, active.account) };
+    if (active.kind === "account") {
+      const { account } = active;
+      await requirePrivate(account.home, `the Antigravity account folder "${account.name}"`);
+      const geminiDir = join(account.home, ".gemini");
+      if (!(await lstat(geminiDir)).isDirectory()) {
+        throw new Error(`The Antigravity account "${account.name}" has no .gemini directory.`);
+      }
+      // The CLI advertises HTTP MCP support only with a process per session.
+      return {
+        args: ["acp", "--gemini-dir", geminiDir, "--process-per-session"],
+        env: antigravityAccountEnv(env, account),
+      };
+    }
+    const profile = join(homedir(), PROFILE_DIRECTORY);
+    try {
+      await mkdir(profile, { mode: 0o700 });
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+    }
+    if (!isPrivateDirectory(await lstat(profile))) {
+      throw new Error(
+        `Make ${PROFILE_DIRECTORY} in the Rakazo worker's home a private directory before using Antigravity.`,
+      );
+    }
+    return { args: ["acp", "--gemini-dir", profile, "--process-per-session"], env };
   },
   // A chat's session lives in one account's folder, so switching accounts starts a new one.
   sessionScope: () => {

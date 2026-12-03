@@ -1,6 +1,7 @@
 import type { MessageBlock } from "@rakazo/contracts";
 import type { LiveThreadMessage } from "@rakazo/core/live-thread";
 import { activeThreadRuns, isActive } from "@rakazo/core/live-thread";
+import { newestPageCards, pageCardSuperseded } from "@rakazo/core/page-links";
 import {
   answerableAskMessageIds,
   canReactToThreadMessage,
@@ -78,6 +79,8 @@ type Reading = {
   dismissable: ReadonlySet<string>;
   /** Asks whose typed answer is already in the transcript as the person's own message. */
   answerShown: ReadonlyMap<string, ReadonlySet<MessageBlock>>;
+  /** Each page's newest card in the chat, so an older one says it was updated below. */
+  newestPages: ReadonlyMap<string, string>;
 };
 
 /**
@@ -169,6 +172,16 @@ function messageRows(message: LiveThreadMessage, at: number, reading: Reading): 
           note: formatFileSize(block.size),
           artifactId: block.artifactId,
           mine: message.role === "user",
+        });
+        break;
+      case "page":
+        rows.push({
+          ...blankRow(id, "page", at),
+          text: block.title,
+          note: pageCardSuperseded(reading.newestPages, message.id, block)
+            ? "Updated below"
+            : "Page",
+          artifactId: block.pageId,
         });
         break;
       case "steps":
@@ -294,6 +307,9 @@ export function threadView(
     answerable: viewerId ? answerableAskMessageIds(snapshot, viewerId) : new Set(),
     dismissable: viewerId ? dismissableAskMessageIds(snapshot, viewerId) : new Set(),
     answerShown: separateAskAnswers(snapshot.messages as Parameters<typeof separateAskAnswers>[0]),
+    newestPages: newestPageCards(
+      snapshot.messages.map(({ id, blocks }) => ({ id, blocks: blocks as MessageBlock[] })),
+    ),
   };
   // In a group each run of one bot's messages opens with who it is.
   const members = new Map((snapshot.members ?? []).map((member) => [member.botId, member]));
@@ -362,4 +378,16 @@ export function threadView(
     hasOlder: snapshot.olderCursor != null,
     lastId: rows.at(-1)?.id ?? "",
   };
+}
+
+/**
+ * The row a jump to `messageId` lands on: the bubble that carries its actions, else its own row (a
+ * note), else its first block's.
+ */
+export function messageRowId(thread: OpenThread, messageId: string, viewerId: string): string {
+  const rows = threadView(thread, 0, viewerId, "").rows;
+  const row =
+    rows.find((entry) => entry.messageId === messageId) ??
+    rows.find((entry) => entry.id === messageId || entry.id.startsWith(`${messageId}#`));
+  return row?.id ?? "";
 }

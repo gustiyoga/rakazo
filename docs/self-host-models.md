@@ -252,10 +252,23 @@ What it needs:
 
 - The API and worker running from a source checkout on your own computer, as the same OS user as
   the CLI. As with OpenCode, this is only for your own machine.
-- `agy` on that user's `PATH`, signed in once in a terminal as that user with `agy acp --login`.
-  Rakazo finds that sign-in in the default `~/.gemini`, so leave `GEMINI_HOME` unset when you sign
-  in.
+- A current `agy` on that user's `PATH`. Its `agy acp --help` must list `--gemini-dir` and
+  `--process-per-session`.
 - One account on the server, as with the other CLI routes.
+
+Sign in as the user that runs Rakazo. If you previously signed in to the default Antigravity
+profile for Rakazo, run this once for the new profile. If `.rakazo-antigravity` already exists,
+check that it is a private directory owned by that user before signing in. Use mode `700` on
+macOS and Linux and replace any symlink with a directory. On macOS or Linux, run:
+
+```sh
+mkdir -p -m 700 "$HOME/.rakazo-antigravity"
+agy acp --gemini-dir "$HOME/.rakazo-antigravity" --login
+```
+
+On Windows, run the same `agy` command in PowerShell. Rakazo starts the CLI with this profile
+and lets the CLI manage its own sign-in, settings and sessions. The profile keeps your everyday
+Antigravity hooks, MCP servers and skills separate from the bots.
 
 ```env
 PI_DEFAULT_PROVIDER=antigravity-cli
@@ -263,23 +276,24 @@ PI_DEFAULT_CREDENTIALS=host
 PI_DEFAULT_MODEL=<a model the CLI offers>
 ```
 
-Without account folders the CLI runs with your own home, so your Antigravity hooks, MCP servers,
-skills and settings in `~/.gemini` apply to the bots' turns too. With account folders (below) each
-account's folder holds only what that account needs.
+Without account folders the CLI uses the `~/.rakazo-antigravity` profile above. With account
+folders (below) each account's folder holds only what that account needs.
 
 ### More than one Google account
 
 Rakazo can run Antigravity on several Google accounts, one at a time for every bot. Each account is
 a folder under `~/agy-accounts` of the user that runs the API and worker (set
-`ANTIGRAVITY_ACCOUNTS_DIR` to move it). The folder is the CLI's `HOME` for that account, so its
-sign-in, settings and sessions live in `<folder>/.gemini` and never mix with another account's.
+`ANTIGRAVITY_ACCOUNTS_DIR` to move it). Rakazo starts the CLI with `--gemini-dir <folder>/.gemini` and the folder as `HOME`, so that
+account's sign-in, settings and sessions live in `<folder>/.gemini` and never mix with another
+account's. The folder must be a private directory (mode `700`) owned by that user.
 Folder names use lowercase letters, digits and dashes. There is no limit on how many.
 
 To add an account and sign it in, as that user, in a terminal:
 
 ```sh
 mkdir -p ~/agy-accounts/work
-HOME=~/agy-accounts/work agy acp --login
+mkdir -p -m 700 ~/agy-accounts/work/.gemini
+HOME=~/agy-accounts/work agy acp --gemini-dir ~/agy-accounts/work/.gemini --login
 ```
 
 Open the link it prints, sign in to the Google account, then paste the code or the address of the
@@ -306,11 +320,10 @@ when one exists, and never start the CLI. An account with no saved reading shows
 yet. Only the manual refresh controls — every account, one account, or the badge's active-account
 refresh — start a new CLI run, one account at a time.
 
-Once any account folder exists, the CLI no longer uses the sign-in in the user's own `~/.gemini`.
-To move an existing setup, create a folder for that account and sign it in there before the next
-turn; without any account folder Rakazo keeps using `~/.gemini` as before.
+Once any account folder exists, the CLI no longer uses the `~/.rakazo-antigravity` profile.
+Without any account folder Rakazo uses that profile as described above.
 
-The CLI reads its sign-in from `$HOME/.gemini` and ignores `GEMINI_HOME`.
+The CLI ignores `GEMINI_HOME`; `--gemini-dir` selects the folder that holds its sign-in.
 
 If the model id is not one the CLI offers, the run's error lists the ones it does. Bots on
 Antigravity can use their computer's screen and see the images people send, as on OpenCode. Usage

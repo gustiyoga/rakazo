@@ -35,6 +35,10 @@ const bots = vi.hoisted(() => ({
 }));
 const spaces = vi.hoisted(() => ({ list: vi.fn() }));
 const spaceSettings = vi.hoisted(() => ({ overrides: vi.fn() }));
+// A deployment that names no credential provider.
+const credentialProviders = vi.hoisted(() => ({
+  status: vi.fn(async () => ({ available: false, origins: [], connections: [] })),
+}));
 type ListedBot = { id: string; name: string; color: string };
 /** Every Space's bots as the account vault offers them: here, this Space's active and archived. */
 const everyBot = async (spaceName = "Home") => [
@@ -83,9 +87,9 @@ vi.mock("../account/ConfirmIdentityDialog", async () => {
 });
 
 vi.mock("../../lib/query/rpc", () => ({
-  rpc: { vault, bots, spaces, spaceSettings },
-  rpcForSpace: () => ({ vault, bots, spaces, spaceSettings }),
-  createSpaceRpc: () => ({ vault, bots, spaces, spaceSettings }),
+  rpc: { vault, bots, spaces, spaceSettings, credentialProviders },
+  rpcForSpace: () => ({ vault, bots, spaces, spaceSettings, credentialProviders }),
+  createSpaceRpc: () => ({ vault, bots, spaces, spaceSettings, credentialProviders }),
   selectedSpaceId: () => null,
 }));
 vi.mock("@lingui/react/macro", () => {
@@ -1072,6 +1076,22 @@ describe("VaultSettings list", () => {
         row.getAttribute("data-name"),
       ),
     ).toEqual(["key-3"]);
+  });
+
+  it("finds an accented title typed in the other normalization form", async () => {
+    const many = Array.from({ length: 8 }, (_, index) =>
+      item({ name: `key-${index}`, title: `Key ${index}`, auth: { type: "command" } }),
+    );
+    many[0] = item({ name: "jose-key", title: "José key", auth: { type: "command" } });
+    vault.list.mockResolvedValue(many);
+    await render();
+    const search = document.querySelector<HTMLInputElement>('input[aria-label="Search Vault"]')!;
+    await type(search, "JOSÉ");
+    expect(
+      [...document.querySelectorAll('[data-testid="vault-credential-row"]')].map((row) =>
+        row.getAttribute("data-name"),
+      ),
+    ).toEqual(["jose-key"]);
   });
 
   it("reads and writes the Space's own vault when scoped to the Space", async () => {
