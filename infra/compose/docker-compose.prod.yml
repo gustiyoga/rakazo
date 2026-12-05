@@ -399,6 +399,9 @@ services:
       - random_page_cost=1.1
       - -c
       - effective_io_concurrency=200
+      # Hybrid post-quantum key exchange first for clients that offer it (Postgres 18 defaults to X25519).
+      - -c
+      - ssl_groups=X25519MLKEM768:X25519:prime256v1
     restart: unless-stopped
     logging: *logging
     security_opt:
@@ -578,6 +581,7 @@ services:
       APPLE_PRIVATE_KEY_FILE: ${APPLE_PRIVATE_KEY_FILE:-}
       SCIM_BEARER_TOKEN: ${SCIM_BEARER_TOKEN:-}
       SIGNUPS_ENABLED:
+      RAKAZO_FIRST_ACCOUNT_SETUP:
       SIGNUP_ALLOWLIST:
       SCREEN_PROXY_SECRET: ${SCREEN_PROXY_SECRET:?Set SCREEN_PROXY_SECRET in .env}
       RAKAZO_DESKTOP_STACK_TOKEN:

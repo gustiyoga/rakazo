@@ -35,12 +35,15 @@ const READS: Record<ReadChangeKind, readonly Procedure[]> = {
   ],
   routines: [["routines", "list"]],
   nativeCalendar: [],
+  deviceWork: [],
   meetingCalendar: [["meetingCalendar", "upcoming"]],
   meetings: [
     ["meetings", "list"],
     ["meetings", "transcript"],
   ],
   artifacts: [["artifacts", "listSpace"]],
+  // The web board follows its own board stream.
+  board: [],
   vault: [["vault", "list"]],
   pages: [
     ["pages", "get"],
