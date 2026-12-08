@@ -3,6 +3,8 @@
 // dry-run lines, into that bot's own Hindsight bank. Uses the same bank ids as Rakazo's Hindsight
 // provider (rakazo-<sha256(spaceId)>-<sha256(botId)>), so recall finds them once the bot is enabled.
 //
+// Export first with apps/api/src/cli/hindsight-export-memory.ts (reads memory through Rakazo's
+// database client, so content encrypted at rest is decrypted; a raw SQL export is ciphertext).
 // Usage (dry run is the default; add --apply to write):
 //   HINDSIGHT_URL=http://127.0.0.1:8888 HINDSIGHT_API_KEY=... node import-memory.mjs \
 //     --memory memory.json [--grok new-lines.json] [--bots "Yop VPS Bot,Grok Bot" | --bots all] \
@@ -64,6 +66,15 @@ async function waitFor(bank, operationId) {
 }
 
 const docs = JSON.parse(readFileSync(memoryFile, "utf8"));
+const encrypted = docs.filter(
+  (d) => typeof d.content === "string" && d.content.startsWith("rkz1:"),
+);
+if (encrypted.length) {
+  console.error(
+    `${encrypted.length} memory documents are still encrypted (rkz1:); export them with hindsight-export-memory.ts`,
+  );
+  process.exit(2);
+}
 const grok = grokFile ? JSON.parse(readFileSync(grokFile, "utf8")) : null;
 const bots = new Map();
 for (const d of docs) {
