@@ -510,6 +510,8 @@ export function createBackgroundJobHandlers(deps: {
             memory,
             payload.runId,
             payload.messageIds,
+            // Local patch: a batched job retains the transcript up to this run.
+            payload.batch ? { transcript: true } : {},
           );
           if (!pending) return;
           next = { ...pending, checks: 0 };

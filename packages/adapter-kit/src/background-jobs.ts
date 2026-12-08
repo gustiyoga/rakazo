@@ -53,6 +53,8 @@ const payloadSchemas = {
   "memory.retain-turn": z.object({
     runId: z.string().min(1),
     messageIds: z.array(z.string().min(1)).optional(),
+    // Local patch: a debounced batch that retains the thread's transcript up to this run.
+    batch: z.literal(true).optional(),
     pending: z
       .object({
         token: z.string().min(1).optional(),
@@ -570,6 +572,11 @@ export function memoryRetainTurnJob(
   options: {
     pending?: BackgroundJobPayloads["memory.retain-turn"]["pending"];
     availableAt?: Date;
+    /**
+     * Local patch: debounce key for batched retention (one per thread and bot). A later turn's
+     * job replaces the waiting one, so the batch runs once the conversation goes idle.
+     */
+    batchKey?: string;
   } = {},
 ): BackgroundJob {
   return {
@@ -578,11 +585,14 @@ export function memoryRetainTurnJob(
       runId,
       ...(messageIds.length ? { messageIds } : {}),
       ...(options.pending ? { pending: options.pending } : {}),
+      ...(options.batchKey && !options.pending ? { batch: true as const } : {}),
     },
     // A slow recovery check must not overwrite a subsequently confirmed operation token.
     replaceKey: options.pending?.unconfirmed
       ? memoryRetainTurnRecoveryJobKey(runId)
-      : `memory.retain-turn:${runId}${options.pending ? ":settle" : ""}`,
+      : options.batchKey && !options.pending
+        ? `memory.retain-batch:${options.batchKey}`
+        : `memory.retain-turn:${runId}${options.pending ? ":settle" : ""}`,
     ...(options.availableAt ? { availableAt: options.availableAt } : {}),
     maxAttempts: 4,
   };

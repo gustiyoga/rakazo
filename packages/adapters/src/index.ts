@@ -133,6 +133,12 @@ export { purgeClearedConversationMemory } from "./memory/conversation-memory-cle
 export { readAgentMemory } from "./memory/memory-context.js";
 export { agentMemoryMaxBytes, buildAgentMemoryPrompt } from "./memory/memory-context.prompt.js";
 export { latestEndedDate } from "./memory/memory-expiry.js";
+// Local patch: memory-only private endpoint flag and per-bot rollout switches.
+export {
+  memoryMayUsePrivateEndpoint,
+  memoryRetainBatching,
+  semanticMemoryAllowedForBot,
+} from "./memory/memory-local-policy.js";
 export * from "./memory/memory-provider-factory.js";
 export * from "./messaging/bot-messages.js";
 export * from "./messaging/chat-sdk-surface.js";

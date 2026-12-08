@@ -25,6 +25,7 @@ import {
   persistLivePluginConnections,
   selectRunConnections,
 } from "../../integrations/connection-context.js";
+import { semanticMemoryAllowedForBot } from "../../memory/memory-local-policy.js";
 import { loadBotMessageContext } from "../../messaging/bot-messages.js";
 import { resolveMemberMainModel } from "../../models/model-roles.js";
 import {
@@ -426,10 +427,12 @@ export async function connectRun(
     ...connectedContext(connectedPlugins),
     connectedProviders: connectedComposio.map((row) => row.provider),
   };
-  const memoryScope = configuredMemory
-    ? effectiveMemoryScope(bot.memoryScope, configuredMemory.defaultScope)
+  // Local patch: RAKAZO_SEMANTIC_MEMORY_BOT_IDS limits the provider to the bots being tested.
+  const botMemory = semanticMemoryAllowedForBot(bot.id) ? configuredMemory : null;
+  const memoryScope = botMemory
+    ? effectiveMemoryScope(bot.memoryScope, botMemory.defaultScope)
     : null;
-  const semanticMemory: SemanticMemoryProvider | null = configuredMemory?.provider ?? null;
+  const semanticMemory: SemanticMemoryProvider | null = botMemory?.provider ?? null;
 
   await deps.events.append({
     spaceId: run.spaceId,

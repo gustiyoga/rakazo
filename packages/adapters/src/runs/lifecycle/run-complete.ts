@@ -17,6 +17,7 @@ import {
   answeredSteeringMessageIds,
   retainsConversationTurn,
 } from "../../memory/conversation-memory.js";
+import { memoryRetainBatching } from "../../memory/memory-local-policy.js";
 import { returnBotMessageOutcome } from "../../messaging/bot-messages.js";
 import { clearRoutineBackoff } from "../../routines/routine-backoff.js";
 import { deleteSpentRoutine } from "../../routines/routine-end.js";
@@ -106,6 +107,26 @@ export async function enqueueConversationRetention(
   messageIds: string[] | undefined,
 ) {
   if (!messageIds) return;
+  const batching = memoryRetainBatching();
+  if (batching) {
+    // Local patch: one debounced job per thread and bot. Each turn pushes it back by the idle
+    // time; every Nth turn runs it now so a long conversation still lands in memory.
+    const turns = await ctx.deps.prisma.run
+      .count({
+        where: { threadId: ctx.thread.id, botId: ctx.run.botId, sourceMessageId: { not: null } },
+      })
+      .catch(() => 0);
+    const delay = turns > 0 && turns % batching.maxTurns === 0 ? 0 : batching.idleMs;
+    await ctx.deps.jobs
+      .enqueue(
+        memoryRetainTurnJob(ctx.runId, [], {
+          batchKey: `${ctx.thread.id}:${ctx.run.botId}`,
+          availableAt: new Date(Date.now() + delay),
+        }),
+      )
+      .catch((error) => getLogger().error("memory.retain-turn batch enqueue failed", error));
+    return;
+  }
   await ctx.deps.jobs
     .enqueue(memoryRetainTurnJob(ctx.runId, messageIds))
     .catch((error) => getLogger().error("memory.retain-turn enqueue failed", error));

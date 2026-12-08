@@ -10,6 +10,7 @@ import {
   keptMemoryProviderSettings,
   loadAccountMemoryProvider,
   MemoryProviderPrivateEndpointRequiredError,
+  memoryMayUsePrivateEndpoint,
   memoryProviderConnectionLabel,
   memoryProviderCredentialTarget,
   memoryProviderRequiresPrivateEndpoint,
@@ -265,19 +266,19 @@ async function saveMemoryProviderConnection(
     const classifiedSettings = await classify(input.provider, input.settings);
     if (
       memoryProviderRequiresPrivateEndpoint(input.provider, classifiedSettings) &&
-      deps.env?.mcpAllowPrivateEndpoint !== true
+      !memoryMayUsePrivateEndpoint(deps.env?.mcpAllowPrivateEndpoint)
     ) {
       throw new ORPCError("FORBIDDEN");
     }
     prepared = await prepare({
       ...input,
       settings: classifiedSettings,
-      allowPrivateEndpoint: deps.env?.mcpAllowPrivateEndpoint === true,
+      allowPrivateEndpoint: memoryMayUsePrivateEndpoint(deps.env?.mcpAllowPrivateEndpoint),
     });
     // Defense in depth if prepare reclassified further.
     if (
       memoryProviderRequiresPrivateEndpoint(prepared.provider, prepared.settings) &&
-      deps.env?.mcpAllowPrivateEndpoint !== true
+      !memoryMayUsePrivateEndpoint(deps.env?.mcpAllowPrivateEndpoint)
     ) {
       throw new ORPCError("FORBIDDEN");
     }

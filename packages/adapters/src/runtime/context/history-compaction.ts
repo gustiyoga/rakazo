@@ -4,6 +4,7 @@ import { blocksToAgentHistoryText, botMessageContext } from "@rakazo/core";
 import type { PrismaClient } from "@rakazo/db";
 import { recordUsage, runAsTenant, storedMessageBlocks } from "@rakazo/db";
 import { getLogger, unwrapJobPayload } from "@rakazo/logging";
+import { semanticMemoryAllowedForBot } from "../../memory/memory-local-policy.js";
 import type {
   ConfiguredMemoryProvider,
   MemoryProviderResolver,
@@ -513,7 +514,10 @@ export async function compactHistory(
   // Saving only after the compare-and-set also prevents losing workers from creating duplicates.
   let semanticMemory: ConfiguredMemoryProvider | null = null;
   try {
-    semanticMemory = await deps.memoryProviders.resolve(thread.spaceId);
+    // Local patch: only bots allowed by RAKAZO_SEMANTIC_MEMORY_BOT_IDS save summaries there.
+    semanticMemory = semanticMemoryAllowedForBot(thread.botId)
+      ? await deps.memoryProviders.resolve(thread.spaceId)
+      : null;
   } catch (error) {
     getLogger().error("Failed to load semantic memory provider for history compaction", error);
   }

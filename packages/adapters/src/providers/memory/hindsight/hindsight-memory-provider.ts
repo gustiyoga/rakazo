@@ -622,6 +622,9 @@ export class HindsightMemoryProvider implements SemanticMemoryProvider {
     const appended = { ...item, document_id: session, update_mode: "append" };
     // A bank keeping no document text stores each turn in its own document.
     const separate = { ...item, document_id: `rakazo-turn-${request.runId}` };
+    // Local patch: a batched transcript replaces the conversation's document. Hindsight diffs the
+    // new body against the stored chunks, so only chunks that changed (the new tail) are extracted.
+    const replaced = { ...item, document_id: session, update_mode: "replace" };
     const write = async (bank: string): Promise<StoredTurn> => {
       const key = bankKey(this.stateKey, bank);
       const store = async (stored: object, kind: string): Promise<StoredTurn> => {
@@ -635,6 +638,7 @@ export class HindsightMemoryProvider implements SemanticMemoryProvider {
         );
         return retained.ok ? { ok: true, value: operationId } : retained;
       };
+      if (request.transcript) return store(replaced, "rakazo-transcript");
       if (banksWithoutAppend.has(key)) return store(separate, "rakazo-turn-document");
       const stored = await store(appended, "rakazo-turn");
       // A bank keeping no document text refuses appends with a 400; the bank is remembered only
