@@ -22,6 +22,7 @@ import {
   USER_PROGRESS_CLIENT_NONCE_PREFIX,
 } from "../runs/lifecycle/user-progress.js";
 import { warnMemoryAccountRefused } from "./memory-failures.js";
+import { semanticMemoryAllowedForBot } from "./memory-local-policy.js";
 import type { MemoryProviderResolver } from "./memory-provider-factory.js";
 
 /** A person or another bot talking to the bot; routines, webhooks and channels are not. */
@@ -125,6 +126,38 @@ function capConversationWindow(messages: SaidMessage[]): SaidMessage[] {
   ];
 }
 
+/** Local patch: a batched transcript keeps at most this many of the newest messages. */
+const MAX_TRANSCRIPT_MESSAGES = 400;
+/** Local patch: and at most this many characters, so one batch stays a bounded provider write. */
+const MAX_TRANSCRIPT_CHARS = 200_000;
+
+/**
+ * Local patch: the whole conversation for a batched write, oldest first once sorted. Keeping the
+ * start stable lets the provider skip chunks it already extracted; only a thread past the caps
+ * slides its window.
+ */
+function capTranscript(messages: SaidMessage[]): SaidMessage[] {
+  const newestFirst = messages
+    .map((message) => {
+      const text = conversationText(message);
+      return {
+        ...message,
+        text: { ...text, content: excerpt(text.content, MAX_CONVERSATION_MESSAGE_CHARS) },
+      };
+    })
+    .filter((message) => message.text.content.length > 0)
+    .sort((a, b) => b.seq - a.seq);
+  const kept: SaidMessage[] = [];
+  let used = 0;
+  for (const message of newestFirst) {
+    if (kept.length >= MAX_TRANSCRIPT_MESSAGES) break;
+    if (used + message.text.content.length > MAX_TRANSCRIPT_CHARS) break;
+    used += message.text.content.length;
+    kept.push(message);
+  }
+  return kept;
+}
+
 type ReceivedBotMessage = Extract<MessageBlock, { kind: "bot_message_received" }>;
 
 function receivedBotMessage(blocks: MessageBlock[]): ReceivedBotMessage | undefined {
@@ -191,6 +224,7 @@ export async function retainRunConversation(
   deps: RetainDeps & { jobs: JobPublisher },
   runId: string,
   answeredMessageIds: readonly string[] = [],
+  options: { transcript?: boolean } = {},
 ): Promise<RetainTurnResult> {
   const done: RetainTurnResult = {};
   const run = await deps.prisma.run.findUnique({
@@ -205,6 +239,8 @@ export async function retainRunConversation(
     },
   });
   if (!run?.sourceMessageId) return done;
+  // Local patch: bots outside RAKAZO_SEMANTIC_MEMORY_BOT_IDS never write to the provider.
+  if (!semanticMemoryAllowedForBot(run.botId)) return done;
   const thread = await deps.prisma.thread.findUnique({
     where: { id: run.threadId },
     select: { botId: true, groupId: true, spaceId: true, historyCompactionGeneration: true },
@@ -255,7 +291,12 @@ export async function retainRunConversation(
       !isUserProgressClientNonce(reply.clientNonce),
   );
   const said: SaidMessage[] = [];
-  if (inGroup) {
+  if (options.transcript) {
+    // Local patch: the batch covers the whole conversation up to this run's last reply.
+    const lastReply = kept.at(-1);
+    if (!lastReply) return done;
+    said.push(...(await transcriptWindow(deps.prisma, run, lastReply.seq)));
+  } else if (inGroup) {
     // The window ends at this run's last reply, so a run that never replied has no turn.
     const lastReply = kept.at(-1);
     if (!lastReply) return done;
@@ -270,7 +311,7 @@ export async function retainRunConversation(
       ...kept.map((reply) => ({ ...reply, role: "assistant" as const })),
     );
   }
-  const selected = capConversationWindow(said);
+  const selected = options.transcript ? capTranscript(said) : capConversationWindow(said);
   // Keep different people's words separate instead of attributing the whole turn to its starter.
   const humans = selected.filter(
     (message) =>
@@ -358,6 +399,7 @@ export async function retainRunConversation(
       generation,
       runId,
       turns,
+      ...(options.transcript ? { transcript: true } : {}),
     },
     context,
   );
@@ -505,6 +547,78 @@ async function retainedConversationStillCurrent(
  * What a group chat said from just after this bot's previous reply through this run's last reply:
  * people's messages, other bots' messages under their names, and this run's replies.
  */
+/**
+ * Local patch: every conversational message of the thread up to `lastReplySeq`: people's messages,
+ * this bot's replies from any run, and other bots' messages labelled with their names.
+ */
+async function transcriptWindow(
+  prisma: PrismaClient,
+  run: { id: string; botId: string; threadId: string; spaceId: string },
+  lastReplySeq: number,
+): Promise<SaidMessage[]> {
+  const messages = await prisma.message.findMany({
+    where: {
+      threadId: run.threadId,
+      seq: { lte: lastReplySeq },
+      OR: [
+        { role: "user" },
+        {
+          role: "bot",
+          OR: [
+            { clientNonce: null },
+            {
+              NOT: {
+                OR: [
+                  { clientNonce: { startsWith: partialReplyClientNonce("") } },
+                  { clientNonce: { startsWith: USER_PROGRESS_CLIENT_NONCE_PREFIX } },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    },
+    orderBy: { seq: "desc" },
+    take: MAX_TRANSCRIPT_MESSAGES,
+    select: {
+      id: true,
+      seq: true,
+      role: true,
+      blocks: true,
+      createdAt: true,
+      botId: true,
+      runId: true,
+      clientNonce: true,
+      authorUserId: true,
+    },
+  });
+  const otherBotIds = [
+    ...new Set(
+      messages.flatMap((message) =>
+        message.role === "bot" && message.botId && message.botId !== run.botId
+          ? [message.botId]
+          : [],
+      ),
+    ),
+  ];
+  const otherBots = otherBotIds.length
+    ? await prisma.bot.findMany({
+        where: { id: { in: otherBotIds }, spaceId: run.spaceId },
+        select: { id: true, name: true },
+      })
+    : [];
+  const names = new Map(otherBots.map((other) => [other.id, other.name]));
+  return messages.map((message) => {
+    if (message.role === "user") return { ...message, role: "user" as const };
+    if (message.botId === run.botId) return { ...message, role: "assistant" as const };
+    return {
+      ...message,
+      role: "user" as const,
+      speaker: names.get(message.botId ?? "") || "another assistant",
+    };
+  });
+}
+
 async function groupWindow(
   prisma: PrismaClient,
   run: { id: string; botId: string; threadId: string; spaceId: string },

@@ -187,6 +187,12 @@ export interface SemanticMemoryConversationRequest {
   generation: number;
   runId: string;
   turns: SemanticMemoryConversationTurn[];
+  /**
+   * Local patch (Hindsight batching): `turns` is the conversation's whole current transcript, not
+   * one turn. A provider that supports it replaces the conversation's document, so its own
+   * chunk-level delta extraction only processes what is new since the last batch.
+   */
+  transcript?: boolean;
 }
 
 /** Reflects over the durable memory the bot can write to in this scope. */

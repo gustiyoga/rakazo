@@ -9,6 +9,7 @@ import {
   isUnreadableAccountMemoryProvider,
   loadAccountMemoryProvider,
 } from "./account-memory-provider.js";
+import { memoryMayUsePrivateEndpoint } from "./memory-local-policy.js";
 import type { MemoryProviderDefinition } from "./memory-provider-descriptor.js";
 import { knownMemoryProvider, memoryProviders } from "./memory-providers.js";
 
@@ -276,7 +277,7 @@ export class SpaceMemoryProviderResolver implements MemoryProviderResolver {
     const { settings } = config;
     if (memoryProviderRequiresPrivateEndpoint(config.provider, settings)) {
       // Saved configurations cannot bypass an operator's current network policy.
-      if (process.env.MCP_ALLOW_PRIVATE_ENDPOINT !== "true") return null;
+      if (!memoryMayUsePrivateEndpoint()) return null;
     }
     const adapter = memoryProviderAdapter(config.provider);
     try {
