@@ -4,6 +4,12 @@ import { AnalyticsAppVersion, AnalyticsSurface } from "../account/analytics.js";
 import { Id } from "../ids.js";
 import { AccessGrantInputSchema, AccessGrantSchema } from "./access-grants.js";
 import {
+  AgyAccountsSchema,
+  AgySetActiveInputSchema,
+  AgyUsageInputSchema,
+  AgyUsageSchema,
+} from "./agy-usage.js";
+import {
   BillingClientSchema,
   BillingStatusSchema,
   ByokIntervalSchema,
@@ -136,6 +142,12 @@ export const billingRpc = {
     breakdown: oc.input(UsageBreakdownInputSchema).output(UsageBreakdownSchema),
     /** Eligible subscription sign-ins and their allowance status; pass `refresh` to re-check. */
     limits: oc.input(PlanLimitsInputSchema).output(z.array(PlanLimitsSchema)),
+    /** What the Antigravity CLI reports as left of its allowances; `refresh` skips the short cache, `account` re-reads only that one. */
+    agy: oc.input(AgyUsageInputSchema).output(AgyUsageSchema),
+    /** The Google account folders the Antigravity CLI can run on, without reading any quota. */
+    agyAccounts: oc.output(AgyAccountsSchema),
+    /** Makes an account the one every bot's next turn runs on. */
+    agySetActive: oc.input(AgySetActiveInputSchema).output(AgyAccountsSchema),
   },
   /** The account's spending limit for payments its bots make. */
   spendingLimit: {

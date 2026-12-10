@@ -12,6 +12,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, XIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AgyQuota } from "../../components/billing/AgyQuota";
 import { PlanUsage } from "../../components/billing/PlanUsage";
 import {
   CloudComputerSizes,
@@ -474,6 +475,7 @@ export function SettingsOverlay({
                   {section === "usage" ? (
                     <>
                       <PlanUsage />
+                      <AgyQuota />
                       <UsageSettingsPanel panelRef={usageRef} />
                     </>
                   ) : null}

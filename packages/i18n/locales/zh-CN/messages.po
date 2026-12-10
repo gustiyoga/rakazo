@@ -16633,3 +16633,89 @@ msgstr "零数据保留"
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "ZIP or postal code"
 msgstr "邮政编码"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Antigravity quota"
+msgstr "Antigravity 配额"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Updated {fetchedAt}"
+msgstr "更新于 {fetchedAt}"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Refresh Antigravity quota"
+msgstr "刷新 Antigravity 配额"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Reading the quota…"
+msgstr "正在读取配额…"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "The quota could not be read."
+msgstr "无法读取配额。"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Refreshing failed. Showing the last reading."
+msgstr "刷新失败。显示上次读取的结果。"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "{left}% left"
+msgstr "剩余 {left}%"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Resets {reset}"
+msgstr "{reset} 重置"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Use for all bots"
+msgstr "用于所有机器人"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Not signed in. Sign this account in on the server to use it."
+msgstr "未登录。请在服务器上登录此账号后再使用。"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "{requested} is not signed in, so bots use the first signed-in account."
+msgstr "{requested} 未登录，因此机器人使用第一个已登录的账号。"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "The account could not be switched."
+msgstr "无法切换账号。"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Active: {activeName} ({activeEmail})"
+msgstr "当前使用：{activeName}（{activeEmail}）"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Active: {activeName}"
+msgstr "当前使用：{activeName}"
+
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Refresh {name} quota"
+msgstr "刷新 {name} 的配额"
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Antigravity quota for {name}"
+msgstr "{name} 的 Antigravity 配额"
+
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Gemini weekly and five-hour remaining"
+msgstr "Gemini 每周和五小时剩余额度"
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Claude and GPT weekly and five-hour remaining"
+msgstr "Claude 和 GPT 每周和五小时剩余额度"
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Not yet read."
+msgstr "尚未读取。"
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Checked just now"
+msgstr "刚刚检查"
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Checked {relative}"
+msgstr "{relative}检查"

@@ -1,8 +1,18 @@
-import { chmodSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync } from "node:fs";
-import { tmpdir } from "node:os";
+import {
+  chmodSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { hostCredentialSource, resolveDeploymentModel } from "../../../models/deployment-model.js";
+import { sessionKey } from "../../../runtime/acp/acp-sessions.js";
+import { setActiveAntigravityAccount } from "./accounts.js";
 import { antigravityAgent } from "./antigravity-agent.js";
 import { ANTIGRAVITY_CLI_PROVIDER_ID } from "./provider-id.js";
 
@@ -10,6 +20,7 @@ let operatorHome: string | undefined;
 
 function useTestHome(): string {
   operatorHome = mkdtempSync(join(tmpdir(), "rakazo-antigravity-test-"));
+  vi.stubEnv("ANTIGRAVITY_ACCOUNTS_DIR", join(operatorHome, "agy-accounts"));
   vi.stubEnv(process.platform === "win32" ? "USERPROFILE" : "HOME", operatorHome);
   return operatorHome;
 }
@@ -101,5 +112,78 @@ describe("antigravityAgent", () => {
 
     expect(model).toMatchObject({ configured: true, hostCredentials: true, key: undefined });
     expect(hostCredentialSource(ANTIGRAVITY_CLI_PROVIDER_ID)).toBe("CLI");
+  });
+});
+
+let accountsDir: string | undefined;
+
+function accountsRoot(accounts: Record<string, boolean>): string {
+  const dir = mkdtempSync(join(tmpdir(), "rakazo-agy-accounts-"));
+  accountsDir = dir;
+  for (const [name, signedIn] of Object.entries(accounts)) {
+    const cli = join(dir, name, ".gemini", "antigravity-cli");
+    mkdirSync(cli, { recursive: true });
+    chmodSync(join(dir, name), 0o700);
+    if (signedIn) writeFileSync(join(cli, "antigravity-oauth-token"), "x");
+  }
+  vi.stubEnv("ANTIGRAVITY_ACCOUNTS_DIR", dir);
+  return dir;
+}
+
+const turn = { files: "/tmp", instructions: "", toolServer: "rakazo" };
+
+describe("antigravityAgent accounts", () => {
+  afterEach(() => {
+    if (accountsDir) rmSync(accountsDir, { recursive: true, force: true });
+    accountsDir = undefined;
+  });
+
+  it("passes the active account's .gemini as --gemini-dir and its folder as HOME", async () => {
+    const root = accountsRoot({ main: true, work: true });
+    const env = { PATH: "/usr/bin", HOME: "/home/me", XDG_CONFIG_HOME: "/home/me/.config" };
+    const first = await antigravityAgent.launch({ ...turn, env });
+    expect(first.args).toEqual([
+      "acp",
+      "--gemini-dir",
+      join(root, "main", ".gemini"),
+      "--process-per-session",
+    ]);
+    // Upstream now adds the CLI's bin folder (in the worker's home) to PATH; account launches too.
+    const cliBinDir = join(homedir(), ".antigravity", "antigravity", "bin");
+    expect(first.env).toEqual({
+      PATH: `/usr/bin${delimiter}${cliBinDir}`,
+      HOME: join(root, "main"),
+    });
+    setActiveAntigravityAccount("work");
+    expect(antigravityAgent.sessionScope?.()).toBe("work");
+    const second = await antigravityAgent.launch({ ...turn, env });
+    expect(second.args[2]).toBe(join(root, "work", ".gemini"));
+    // A turn keyed to an account runs there, even if the switch lands as it starts.
+    const keyed = await antigravityAgent.launch({ ...turn, env, scope: "main" });
+    expect(keyed.args[2]).toBe(join(root, "main", ".gemini"));
+  });
+
+  it.skipIf(process.platform === "win32")("refuses an account folder open to others", async () => {
+    const root = accountsRoot({ main: true });
+    chmodSync(join(root, "main"), 0o755);
+    await expect(antigravityAgent.launch({ ...turn, env: {} })).rejects.toThrow(
+      "private directory before using Antigravity",
+    );
+  });
+
+  it("refuses to start when no account folder is signed in", async () => {
+    accountsRoot({ main: false });
+    await expect(antigravityAgent.launch({ ...turn, env: {} })).rejects.toThrow(
+      "No Antigravity account is signed in",
+    );
+  });
+
+  it("keeps a chat's session apart per account", () => {
+    expect(sessionKey("antigravity-cli", "bot", "chat", "main")).not.toBe(
+      sessionKey("antigravity-cli", "bot", "chat", "work"),
+    );
+    expect(sessionKey("antigravity-cli", "bot", "chat")).toBe(
+      JSON.stringify(["antigravity-cli", "bot", "chat"]),
+    );
   });
 });

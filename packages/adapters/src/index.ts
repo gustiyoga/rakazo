@@ -209,6 +209,7 @@ export * from "./payments/payment-wallets.js";
 export * from "./payments/purchase-poll.js";
 export * from "./payments/purchase-service.js";
 export * from "./personal-calendar/native-calendar.js";
+export * from "./providers/agent-cli/antigravity/accounts.js";
 export * from "./phone-calls/phone-call-bridge.js";
 export {
   PHONE_CALL_ROUTES,

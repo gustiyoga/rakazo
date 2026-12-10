@@ -16633,3 +16633,89 @@ msgstr "Aucune conservation des données"
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "ZIP or postal code"
 msgstr "Code postal"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Antigravity quota"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Updated {fetchedAt}"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Refresh Antigravity quota"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Reading the quota…"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "The quota could not be read."
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Refreshing failed. Showing the last reading."
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "{left}% left"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Resets {reset}"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Use for all bots"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Not signed in. Sign this account in on the server to use it."
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "{requested} is not signed in, so bots use the first signed-in account."
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "The account could not be switched."
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Active: {activeName} ({activeEmail})"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Active: {activeName}"
+msgstr ""
+
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Refresh {name} quota"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Antigravity quota for {name}"
+msgstr ""
+
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Gemini weekly and five-hour remaining"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Claude and GPT weekly and five-hour remaining"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Not yet read."
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Checked just now"
+msgstr ""
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Checked {relative}"
+msgstr ""

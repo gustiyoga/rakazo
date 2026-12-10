@@ -882,6 +882,25 @@ export async function validateBotModelChange(
           return { ok: false, error: "Unsupported thinking level" };
         return { ok: true, provider, model, thinkingLevel: input.thinkingLevel ?? null };
       }
+      // LOCAL PATCH 2026-12-02 e: host Antigravity catalog models need no personal connection.
+      const deployment = resolveDeploymentModel();
+      if (
+        deployment.hostCredentials &&
+        deployment.provider === provider &&
+        isCatalogModelChoice(provider, model)
+      ) {
+        const allowed = listPiCatalog().find(
+          (entry) => entry.provider === provider && entry.id === model,
+        )?.thinkingLevels;
+        if (
+          input.thinkingLevel &&
+          allowed &&
+          allowed.length > 0 &&
+          !allowed.some((level) => level === input.thinkingLevel)
+        )
+          return { ok: false, error: "Unsupported thinking level" };
+        return { ok: true, provider, model, thinkingLevel: input.thinkingLevel ?? null };
+      }
       return { ok: false, error: PINNED_PROVIDER_NOT_CONNECTED };
     }
     const inCatalog =

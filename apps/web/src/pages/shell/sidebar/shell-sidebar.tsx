@@ -22,6 +22,7 @@ import type { ReactNode, Ref, UIEvent } from "react";
 import { useEffect, useState } from "react";
 import { OnboardingChecklist } from "../../../components/account/OnboardingChecklist";
 import { PasskeyOffer } from "../../../components/account/PasskeyOffer";
+import { AgyQuotaHint } from "../../../components/billing/AgyQuotaHint";
 import { useUsageHint } from "../../../components/billing/PlanUsage";
 import { useBilling } from "../../../components/billing/SubscriptionGate";
 import { ConfirmDialog } from "../../../components/ConfirmDialog";
@@ -475,6 +476,13 @@ function ShellSidebarFooter({
           ) : null}
         </div>
       ) : null}
+      <AgyQuotaHint
+        mini={mini}
+        onOpenUsage={() => {
+          setMenuOpen(false);
+          openSettings("usage");
+        }}
+      />
       <SidebarFooter
         mini={mini}
         logos={logos}

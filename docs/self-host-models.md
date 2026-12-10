@@ -285,6 +285,55 @@ PI_DEFAULT_CREDENTIALS=host
 PI_DEFAULT_MODEL=<a model the CLI offers>
 ```
 
+Without account folders the CLI uses the `~/.rakazo-antigravity` profile above. With account
+folders (below) each account's folder holds only what that account needs.
+
+### More than one Google account
+
+Rakazo can run Antigravity on several Google accounts, one at a time for every bot. Each account is
+a folder under `~/agy-accounts` of the user that runs the API and worker (set
+`ANTIGRAVITY_ACCOUNTS_DIR` to move it). Rakazo starts the CLI with `--gemini-dir <folder>/.gemini` and the folder as `HOME`, so that
+account's sign-in, settings and sessions live in `<folder>/.gemini` and never mix with another
+account's. The folder must be a private directory (mode `700`) owned by that user.
+Folder names use lowercase letters, digits and dashes. There is no limit on how many.
+
+To add an account and sign it in, as that user, in a terminal:
+
+```sh
+mkdir -p ~/agy-accounts/work
+mkdir -p -m 700 ~/agy-accounts/work/.gemini
+HOME=~/agy-accounts/work agy acp --gemini-dir ~/agy-accounts/work/.gemini --login
+```
+
+Open the link it prints, sign in to the Google account, then paste the code or the address of the
+page you land on. An account counts as signed in once
+`<folder>/.gemini/antigravity-cli/antigravity-oauth-token` exists.
+
+**Settings → Usage** lists every account with its quota. Refresh on one account re-reads only that
+account; the heading refresh still reads every signed-in account, one at a time. **Use for all
+bots** makes an account the active one: every bot's next turn runs on it, with no restart. Turns
+already running finish on the account they started on, and each chat starts a fresh CLI session on
+the new account from its history. The choice is kept in `~/agy-accounts/.active`. If the active
+account is signed out, bots use the first signed-in account and the card says so.
+
+The sidebar, next to the account menu, shows the active account's four remaining limits in
+compact form. Hover it for each limit, when it resets, and when the reading was last checked, or
+click it to open **Settings → Usage**. A refresh on the badge re-reads only the active account.
+
+Quota figures are kept in memory on the API and also in `~/agy-accounts/.quota-cache.json` (mode
+0600, written atomically). That file stores only each account's last percentages, reset times,
+when it was checked, its folder name, and its Google address when one was already known. It never
+stores tokens or other sign-in fields. The web app does not poll or refetch them on its own.
+Opening the app, and the first load after a process restart, reuse the memory or disk reading
+when one exists, and never start the CLI. An account with no saved reading shows as not checked
+yet. Only the manual refresh controls — every account, one account, or the badge's active-account
+refresh — start a new CLI run, one account at a time.
+
+Once any account folder exists, the CLI no longer uses the `~/.rakazo-antigravity` profile.
+Without any account folder Rakazo uses that profile as described above.
+
+The CLI ignores `GEMINI_HOME`; `--gemini-dir` selects the folder that holds its sign-in.
+
 If the model id is not one the CLI offers, the run's error lists the ones it does. Bots on
 Antigravity can use their computer's screen and see the images people send, as on OpenCode. Usage
 counts against your Google plan, and Rakazo shows no cost for these runs. Your use is covered by

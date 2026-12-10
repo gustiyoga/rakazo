@@ -16633,3 +16633,89 @@ msgstr "Zero data retention"
 #: apps/web/src/components/vault/VaultItemEditor.tsx
 msgid "ZIP or postal code"
 msgstr "ZIP or postal code"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Antigravity quota"
+msgstr "Antigravity quota"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Updated {fetchedAt}"
+msgstr "Updated {fetchedAt}"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Refresh Antigravity quota"
+msgstr "Refresh Antigravity quota"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Reading the quota…"
+msgstr "Reading the quota…"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "The quota could not be read."
+msgstr "The quota could not be read."
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Refreshing failed. Showing the last reading."
+msgstr "Refreshing failed. Showing the last reading."
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "{left}% left"
+msgstr "{left}% left"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Resets {reset}"
+msgstr "Resets {reset}"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Use for all bots"
+msgstr "Use for all bots"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Not signed in. Sign this account in on the server to use it."
+msgstr "Not signed in. Sign this account in on the server to use it."
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "{requested} is not signed in, so bots use the first signed-in account."
+msgstr "{requested} is not signed in, so bots use the first signed-in account."
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "The account could not be switched."
+msgstr "The account could not be switched."
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Active: {activeName} ({activeEmail})"
+msgstr "Active: {activeName} ({activeEmail})"
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Active: {activeName}"
+msgstr "Active: {activeName}"
+
+
+#: apps/web/src/components/billing/AgyQuota.tsx
+msgid "Refresh {name} quota"
+msgstr "Refresh {name} quota"
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Antigravity quota for {name}"
+msgstr "Antigravity quota for {name}"
+
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Gemini weekly and five-hour remaining"
+msgstr "Gemini weekly and five-hour remaining"
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Claude and GPT weekly and five-hour remaining"
+msgstr "Claude and GPT weekly and five-hour remaining"
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Not yet read."
+msgstr "Not yet read."
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Checked just now"
+msgstr "Checked just now"
+
+#: apps/web/src/components/billing/AgyQuotaHint.tsx
+msgid "Checked {relative}"
+msgstr "Checked {relative}"

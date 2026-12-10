@@ -346,6 +346,50 @@ function buildPiCatalog(): PiCatalogEntry[] {
     });
   }
 
+  // LOCAL PATCH 2026-12-02 e: host Antigravity (agy) session models, so the app picker can
+  // list them and their thought_level values. Ids and levels were read from `agy acp`
+  // session/new + session/set_config_option on this server. Orchestrator models have no
+  // thought_level. Only when PI_DEFAULT_PROVIDER=antigravity-cli and PI_DEFAULT_CREDENTIALS=host.
+  const envDefaultCredentials = process.env.PI_DEFAULT_CREDENTIALS?.trim();
+  if (envDefaultProvider === "antigravity-cli" && envDefaultCredentials === "host") {
+    const known: Array<{ id: string; thinkingLevels: ThinkingLevel[] }> = [
+      { id: "gemini-4-hydrogen", thinkingLevels: ["low", "medium", "high", "xhigh"] },
+      { id: "gemini-4-neon", thinkingLevels: ["low", "medium", "high", "xhigh"] },
+      { id: "gemini-4-carbon", thinkingLevels: ["low", "medium", "high"] },
+      { id: "gemini-pro-orchestrator-neon", thinkingLevels: [] },
+      { id: "gemini-pro-orchestrator", thinkingLevels: [] },
+      { id: "gemini-pro-orchestrator-argon", thinkingLevels: [] },
+      { id: "claude-opus-5-5", thinkingLevels: ["low", "medium", "high"] },
+      { id: "claude-sonnet-5-5", thinkingLevels: ["low", "medium", "high"] },
+    ];
+    if (envDefaultModel && !known.some((model) => model.id === envDefaultModel)) {
+      known.unshift({ id: envDefaultModel, thinkingLevels: ["low", "medium", "high"] });
+    }
+    const ordered = envDefaultModel
+      ? [...known.filter((model) => model.id === envDefaultModel), ...known.filter((model) => model.id !== envDefaultModel)]
+      : known;
+    const existing = new Set(
+      entries.filter((entry) => entry.provider === "antigravity-cli").map((entry) => entry.id),
+    );
+    const definition = modelProviderDefinition("antigravity-cli");
+    entries.unshift(
+      ...ordered
+        .filter((model) => !existing.has(model.id))
+        .map((model) => ({
+          provider: "antigravity-cli",
+          providerName: definition?.displayName ?? "Antigravity",
+          id: model.id,
+          label: catalogModelLabel(model.id),
+          billing:
+            "Runs on this server's Antigravity CLI login (agy). Rakazo does not pay for model usage.",
+          auth: "api-key" as const,
+          subscription: false,
+          reasoning: model.thinkingLevels.length > 0,
+          thinkingLevels: model.thinkingLevels,
+        })),
+    );
+  }
+
   return entries;
 }
 
